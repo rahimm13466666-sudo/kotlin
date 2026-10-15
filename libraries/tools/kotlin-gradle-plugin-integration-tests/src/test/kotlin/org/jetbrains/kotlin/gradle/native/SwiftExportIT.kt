@@ -717,17 +717,45 @@ class SwiftExportIT : KGPBaseTest() {
                             pathComponents = listOf("TypedList", "size")
                         ),
                         SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.TypedListImpl",
-                            pathComponents = listOf("TypedListImpl")
-                        ),
-                        SwiftSymbol(
                             demangledId = "KotlinRuntimeSupport.TypedMutableList",
                             pathComponents = listOf("TypedMutableList")
                         ),
                         SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.TypedMutableListImpl",
-                            pathComponents = listOf("TypedMutableListImpl")
-                        )
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence",
+                            pathComponents = listOf("ListSubSequence")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence.Index",
+                            pathComponents = listOf("ListSubSequence", "Index")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence.SubSequence",
+                            pathComponents = listOf("ListSubSequence", "SubSequence")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence.startIndex : Swift.Int32",
+                            pathComponents = listOf("ListSubSequence", "startIndex")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence.endIndex : Swift.Int32",
+                            pathComponents = listOf("ListSubSequence", "endIndex")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence.subscript(Swift.Int32) -> A",
+                            pathComponents = listOf("ListSubSequence", "subscript")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "KotlinRuntimeSupport.ListSubSequence.subscript(Swift.Range<Swift.Int32>) -> KotlinRuntimeSupport.ListSubSequence<A>",
+                            pathComponents = listOf("ListSubSequence", "subscript")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.TypedList.subscript(Swift.Range<Swift.Int32>) -> KotlinRuntimeSupport.ListSubSequence<A.Element>",
+                            pathComponents = listOf("TypedList", "subscript")
+                        ),
+                        SwiftSymbol(
+                            demangledId = "(extension in KotlinRuntimeSupport):KotlinRuntimeSupport.TypedMutableList.subscript(Swift.Range<Swift.Int32>) -> KotlinRuntimeSupport.ListSubSequence<A.Element>",
+                            pathComponents = listOf("TypedMutableList", "subscript")
+                        ),
                     )
                 )
             )
