@@ -36,8 +36,10 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.jetbrains.kotlin.gradle.dependencyResolutionTests.KotlinBuildRepositoryTest
 
 @OptIn(ExperimentalWasmDsl::class)
+@KotlinBuildRepositoryTest
 class UklibResolutionTestsWithMockComponents {
     @field:TempDir
     lateinit var tmpDir: File
