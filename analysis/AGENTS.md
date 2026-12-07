@@ -63,7 +63,8 @@ On Windows, the launcher is `test-data-manager.bat`. The first run, and the firs
 - The output is a few lines: read it as is, don't pipe it into `tail`/`grep` (the pipe hides the exit code).
 - Wait for the command to exit and read its exit code; the output and the summary are its result. A run may outlast
   the tool timeout, which may kill it: raise the timeout or use a tracked background task. The Gradle log, whose path
-  is printed first, shows the progress.
+  the wrapper prints once it has started, shows the progress; before that, a first run builds the wrapper and reports
+  to stderr.
 - `--rerun <runId>` instead of `--path` runs again the test data files of the tests that failed in that run, in all
   their suites and variants; that run's `--class-pattern` and `--golden-only` don't carry over. Its id is in the first
   line of its result (`… FAILED, runId <id>`).
@@ -75,7 +76,7 @@ On Windows, the launcher is `test-data-manager.bat`. The first run, and the firs
 | 1    | `MISMATCH`, `MISSING_FILE`                                      | Intended change: `update --rerun <runId>`. Otherwise diff `actualFile` with `comparedFile` (in the module report, linked from the summary JSON; a missing file has only `actualFile`). After a golden file changes, its variants may be listed too, as `REDUNDANT_FILE` or `MISSING_FILE`: the same `update` settles them. |
 | 1    | `REDUNDANT_FILE`, `UNEXPECTED_FILE`                             | The file has to go, `update` deletes it: it equals the file it falls back to, or the test produces nothing for it. There is no output to diff.     |
 | 1    | `TEST ERROR`                                                    | The test crashed; `update` won't fix it. Fix the code or the test; the stack trace is in the module report (`testErrors[].stackTrace`). |
-| 2    | `ERROR …`, `GRADLE FAILURE`, `e: …`                             | Fix what the line names (a path, a compilation error) and rerun. `outside the test data of every module`: the files aren't managed, use the area's own runner. `matches no managed test in the modules that ran`: pass the test data file, not its output; a new test data file needs `./gradlew generateTests`. |
+| 2    | `ERROR …`, `GRADLE FAILURE`, `e: …`                             | Fix what the line names (a path, a compilation error) and rerun. `outside the test data of every module`: the files aren't managed, use the area's own runner. `matches no managed test in the modules that ran`: pass the test data file, not its output; a new test data file needs `./gradlew generateTests`; tests that aren't managed use the area's own runner. |
 | 130  | `Interrupted …`                                                 | The run was interrupted; run it again.                                                                                                             |
 
 Options, the JSON summary and direct Gradle calls: [test-data-manager/README.md](test-data-manager/README.md#wrapper-recommended-for-agents-and-scripts)
