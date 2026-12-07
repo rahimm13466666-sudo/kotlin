@@ -51,8 +51,11 @@ for /f "skip=5 delims=" %%d in ('dir /b /ad /o-d "%BUILDS%" ^| findstr /v /e /c:
 
 :run
 set "JAVA_EXE=java.exe"
-if defined JAVA_HOME set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
+if not defined JAVA_HOME goto launch
+set JAVA_HOME=%JAVA_HOME:"=%
+set "JAVA_EXE=%JAVA_HOME%\bin\java.exe"
 
+:launch
 rem UTF-8, as the wrapper reads the Gradle output it gets in the default charset
 "%JAVA_EXE%" -XX:+UseSerialGC -Xshare:auto --enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 ^
     "-Dorg.jetbrains.kotlin.testDataManager.cli.repositoryRoot=%ROOT%" ^
