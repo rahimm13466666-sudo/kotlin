@@ -222,7 +222,7 @@ EscapedNamesKt.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                    isClassRef: true
+                    isTypeParameterRef: true
 
 
 Top Level Class.class:
@@ -288,7 +288,7 @@ Top Level Class.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                        isClassRef: true
+                        isTypeParameterRef: true
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE
@@ -303,7 +303,7 @@ Top Level Class.class:
                     TYPE_REFERENCE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                          isClassRef: true
+                          isTypeParameterRef: true
           PROPERTY_ACCESSOR[hasBody=true, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -325,7 +325,7 @@ Top Level Class.class:
                           TYPE_REFERENCE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                                isClassRef: true
+                                isTypeParameterRef: true
         FUNCTION[fqName=one two.three four.Top Level Class.member function, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=false, mayHaveContract=false, name=member function]
           MODIFIER_LIST[public final]
             CONTEXT_PARAMETER_LIST
@@ -344,7 +344,7 @@ Top Level Class.class:
                         TYPE_REFERENCE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                              isClassRef: true
+                              isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -371,7 +371,7 @@ Top Level Class.class:
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=Type Parameter]
-                            isClassRef: true
+                            isTypeParameterRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -406,7 +406,7 @@ Top Level Class.class:
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=T]
-                        isClassRef: true
+                        isTypeParameterRef: true
 
 
 Top Level Interface.class:
