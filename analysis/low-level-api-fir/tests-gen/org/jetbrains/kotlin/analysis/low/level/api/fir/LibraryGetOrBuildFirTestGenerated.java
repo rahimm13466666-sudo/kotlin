@@ -371,6 +371,18 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("rawTypeWithTypeParameterNameClash.kt")
+  public void testRawTypeWithTypeParameterNameClash() {
+    run("rawTypeWithTypeParameterNameClash.kt");
+  }
+
+  @Test
+  @TestMetadata("rawTypes.kt")
+  public void testRawTypes() {
+    run("rawTypes.kt");
+  }
+
+  @Test
   @TestMetadata("secondaryConstructor.kt")
   public void testSecondaryConstructor() {
     run("secondaryConstructor.kt");
