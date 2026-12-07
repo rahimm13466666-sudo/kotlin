@@ -114,7 +114,7 @@ internal fun noMatchError(buildFiles: List<String>): String {
 internal fun unmatchedPathError(entry: String): String =
     "testDataPath '$entry' matches no managed test in the modules that ran: a test is selected by its test data file " +
             "(`foo.kt`), not by its output (`foo.txt`); a new test data file needs `./gradlew generateTests` first (the tests " +
-            "a module generates into `build` are updated by its build)"
+            "a module generates into `build` are updated by its build); a test that isn't managed runs with its own runner"
 
 /**
  * The summary of [run]. On top of the module reports, it has what a single module can't see: a module that wrote no
