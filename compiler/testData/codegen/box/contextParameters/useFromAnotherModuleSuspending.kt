@@ -2,6 +2,12 @@
 // WITH_STDLIB
 // WITH_COROUTINES
 
+// IGNORE_IR_DESERIALIZATION_TEST: JS_IR, NATIVE
+// ISSUE: KT-91417
+// ^^^ `WITH_COROUTINES` contributes the same helper functions to each compiled module. Now, due to the changes in IR linking,
+//      only the helper function `handleResultContinuation()` from `lib` remains in the deserialized IR, and the one from `lib`
+//      becomse shadowed. Thus, difference in IR dumps before serialization and after deserialization.
+
 // MODULE: lib
 // FILE: A.kt
 
