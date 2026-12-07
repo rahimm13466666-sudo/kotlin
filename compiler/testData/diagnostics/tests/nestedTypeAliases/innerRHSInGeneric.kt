@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: +ImprovedTypeParameterCapturing
 // SKIP_FIR_DUMP
 // ISSUE: KT-73765
 

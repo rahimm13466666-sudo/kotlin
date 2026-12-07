@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +LocalTypeAliases
+// LANGUAGE: +LocalTypeAliases +ImprovedTypeParameterCapturing
 // SKIP_FIR_DUMP
 
 open class Generic<T>

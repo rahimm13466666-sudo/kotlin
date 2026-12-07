@@ -1,1 +1,1 @@
-/typeAliasExpansionCapturesOuterTypeParametersErrorMessage.kt:6:20: error: Type arguments must be specified for outer class 'C'. Use the full class name to specify them.
+/typeAliasExpansionCapturesOuterTypeParametersErrorMessage.kt:7:20: error: Type arguments must be specified for outer class 'C'. Use the full class name to specify them.

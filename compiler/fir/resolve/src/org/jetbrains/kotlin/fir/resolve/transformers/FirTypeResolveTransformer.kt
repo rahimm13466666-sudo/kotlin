@@ -624,19 +624,28 @@ open class FirTypeResolveTransformer(
                 staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
             }
 
-            if (firClass.typeParameters.isNotEmpty()) {
-                scopesToAdd.add(FirMemberTypeParameterScope(firClass))
+            if (LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()) {
+                if (firClass.typeParameters.isNotEmpty()) {
+                    scopesToAdd.add(FirMemberTypeParameterScope(firClass))
+                }
+                scopes = scopes.addingAll(scopesToAdd)
+                staticScopes = staticScopes.addingAll(staticScopesToAdd)
+            } else {
+                addScopes(scopesToAdd)
+                addTypeParametersScope(firClass)
             }
-
-            scopes = scopes.addingAll(scopesToAdd)
-            staticScopes = staticScopes.addingAll(staticScopesToAdd)
         } else {
             session.nestedClassifierScope(firClass)?.let {
                 scopesToAdd.add(it)
                 staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
             }
-            scopes = scopes.addingAll(scopesToAdd)
-            staticScopes = staticScopes.addingAll(staticScopesToAdd)
+
+            if (LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()) {
+                scopes = scopes.addingAll(scopesToAdd)
+                staticScopes = staticScopes.addingAll(staticScopesToAdd)
+            } else {
+                addScopes(scopesToAdd)
+            }
         }
 
         action()

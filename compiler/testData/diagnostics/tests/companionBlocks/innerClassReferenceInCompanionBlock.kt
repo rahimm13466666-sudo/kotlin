@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// LANGUAGE: +CompanionBlocks +CompanionExtensions
+// LANGUAGE: +CompanionBlocks +CompanionExtensions +ImprovedTypeParameterCapturing
 class Outer<T> {
     inner class Inner {
         companion {

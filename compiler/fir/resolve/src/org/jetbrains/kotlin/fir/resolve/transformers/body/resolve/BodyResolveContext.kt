@@ -595,10 +595,17 @@ class BodyResolveContext(
         val type = owner.defaultType()
         val towerElementsForClass = holder.collectTowerDataElementsForClass(owner, type)
 
-        val base =
-            towerDataContext.addNonLocalTowerDataElements(towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors)
+        val improvedTypeParameterCapturing = LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()
 
-        val statics = base.addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = false)
+        val superClassesStaticsAndCompanionReceiversForStatic = if (improvedTypeParameterCapturing) {
+            towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors
+        } else {
+            towerElementsForClass.superClassesStaticsAndCompanionReceivers
+        }
+        val base =
+            towerDataContext.addNonLocalTowerDataElements(superClassesStaticsAndCompanionReceiversForStatic)
+
+        val statics = base.addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = !improvedTypeParameterCapturing)
 
         val companionReceiver = towerElementsForClass.companionReceiver
 
@@ -606,14 +613,14 @@ class BodyResolveContext(
             null -> statics
             else -> base
                 .addReceiver(null, companionReceiver)
-                .addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = false)
+                .addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = !improvedTypeParameterCapturing)
         }
 
         @OptIn(PrivateForInline::class)
         val forCompanionBlock = regularTowerDataContexts.companionBlockContext
-            ?.addNonLocalTowerDataElements(towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors)
+            ?.addNonLocalTowerDataElements(superClassesStaticsAndCompanionReceiversForStatic)
             ?.addReceiverIfNotNull(null, companionReceiver)
-            ?.addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = false)
+            ?.addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = !improvedTypeParameterCapturing)
             ?: staticsAndCompanion
 
         val typeParameterScope = (owner as? FirRegularClass)?.typeParameterScope()
@@ -623,9 +630,9 @@ class BodyResolveContext(
         // Otherwise, reuse staticsAndCompanion.
         val withTypeParameters = if (typeParameterScope != null) {
             towerDataContext
-                .addNonLocalTowerDataElements(towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors)
+                .addNonLocalTowerDataElements(superClassesStaticsAndCompanionReceiversForStatic)
                 .addReceiverIfNotNull(null, companionReceiver)
-                .addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = false)
+                .addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = !improvedTypeParameterCapturing)
                 // Note: scopes here are in reverse order, so type parameter scope is the most prioritized
                 .addNonLocalScope(typeParameterScope)
         } else {
@@ -691,9 +698,9 @@ class BodyResolveContext(
 
             towerDataContext
                 .addReceiver(labelName, inaccessibleThisInHeader)
-                .addNonLocalTowerDataElements(towerElementsForClass.superClassesStaticsAndCompanionReceiversWithoutSubstitutors)
+                .addNonLocalTowerDataElements(superClassesStaticsAndCompanionReceiversForStatic)
                 .addReceiverIfNotNull(null, companionReceiver)
-                .addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = false)
+                .addCompanionAndStaticScopes(towerElementsForClass, outerTypeParametersCaptured = !improvedTypeParameterCapturing)
                 .addNonLocalScopeIfNotNull(typeParameterScope)
         } else {
             withTypeParameters

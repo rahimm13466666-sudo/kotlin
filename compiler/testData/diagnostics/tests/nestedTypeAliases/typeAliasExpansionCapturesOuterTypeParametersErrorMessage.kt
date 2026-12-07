@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// LANGUAGE: +ImprovedTypeParameterCapturing
 // RENDER_DIAGNOSTICS_FULL_TEXT
 
 class C<T> {
