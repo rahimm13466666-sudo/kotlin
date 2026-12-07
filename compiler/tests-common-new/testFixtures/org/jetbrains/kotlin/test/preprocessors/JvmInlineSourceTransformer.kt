@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.test.utils.TransformersFunctions
  * target backend of the test:
  * - `@JvmInline`
  * - `@kotlin.jvm.JvmInline`
- * - empty string
+ * - `inline` modifier (`value class` without `inline` or `@JvmInline` is an error on all platforms since 2.6)
  */
 class JvmInlineSourceTransformer(testServices: TestServices) : BackendDependentSourceFilePreprocessor(testServices) {
     companion object {
@@ -26,7 +26,7 @@ class JvmInlineSourceTransformer(testServices: TestServices) : BackendDependentS
             return when {
                 targetBackend.isTransitivelyCompatibleWith(TargetBackend.JVM) -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithReal
                 targetBackend == TargetBackend.ANY -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithUniversal
-                else -> TransformersFunctions.removeOptionalJvmInlineAnnotation
+                else -> TransformersFunctions.replaceOptionalJvmInlineAnnotationWithInlineModifier
             }
         }
     }

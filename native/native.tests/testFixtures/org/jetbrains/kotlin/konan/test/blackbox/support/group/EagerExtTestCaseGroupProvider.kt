@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.TestRoots
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.ExternalSourceTransformers
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.ThreadSafeCache
 import org.jetbrains.kotlin.test.utils.ReplacingSourceTransformer
-import org.jetbrains.kotlin.test.utils.TransformersFunctions.removeOptionalJvmInlineAnnotation
+import org.jetbrains.kotlin.test.utils.TransformersFunctions.replaceOptionalJvmInlineAnnotationWithInlineModifier
 import java.io.File
 
 /**
@@ -73,7 +73,7 @@ internal class EagerExtTestCaseGroupProvider : ExtTestCaseGroupProvider() {
     private object NativeCodegenSourceTransformers : ExternalSourceTransformersProvider {
         override fun getSourceTransformers(testDataFile: File): ExternalSourceTransformers = listOf(
             // `JvmInlineSourceTransformer.computeModifier(TargetBackend.NATIVE)` resolves to exactly this transformer.
-            removeOptionalJvmInlineAnnotation,
+            replaceOptionalJvmInlineAnnotationWithInlineModifier,
             ReplacingSourceTransformer("BACKEND_UNDER_TEST", "\"NATIVE\""),
         )
     }

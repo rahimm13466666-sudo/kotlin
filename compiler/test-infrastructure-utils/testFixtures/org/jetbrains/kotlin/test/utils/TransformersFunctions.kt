@@ -15,7 +15,7 @@ object TransformersFunctions {
     val replaceOptionalJvmInlineAnnotationWithUniversal = ReplacingSourceTransformer("OPTIONAL_JVM_INLINE_ANNOTATION", "@Suppress(\"OPTIONAL_DECLARATION_USAGE_IN_NON_COMMON_SOURCE\") @kotlin.jvm.JvmInline")
 
     @JvmStatic
-    val removeOptionalJvmInlineAnnotation = ReplacingSourceTransformer("OPTIONAL_JVM_INLINE_ANNOTATION", "")
+    val replaceOptionalJvmInlineAnnotationWithInlineModifier = ReplacingSourceTransformer("OPTIONAL_JVM_INLINE_ANNOTATION", "inline")
 
     object Android {
         val forAll: List<(String) -> String> = listOf(
