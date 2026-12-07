@@ -179,6 +179,9 @@ internal class TestDataManagerCli(
 fun main(args: Array<String>) {
     // The Tooling API logs through SLF4J, which would warn on each run that it has no logger to log to
     System.setProperty("slf4j.internal.verbosity", "ERROR")
+    // Only the output of the wrapper goes to stdout: the Tooling API prints the download of a Gradle distribution there
+    val stdout = System.out
+    System.setOut(System.err)
     val exitCode = try {
         val root = Path(
             System.getProperty(REPOSITORY_ROOT_PROPERTY) ?: error("The launcher must set $REPOSITORY_ROOT_PROPERTY")
@@ -190,7 +193,7 @@ fun main(args: Array<String>) {
             cwd = Path("").toAbsolutePath(),
             gradle = ToolingApiGradleLauncher(root),
             interrupts = SignalInterrupts,
-            out = System.out,
+            out = stdout,
             err = System.err,
         ).run(args.asList())
     } catch (e: Exception) {
@@ -200,6 +203,6 @@ fun main(args: Array<String>) {
         EXIT_ERROR
     }
 
-    System.out.flush()
+    stdout.flush()
     exitProcess(exitCode)
 }
