@@ -1,5 +1,5 @@
 // ISSUE: KT-89981
-value class Meters(val value: Int)
+inline value class Meters(val value: Int)
 
 value class Point(val x: Int, val y: Int)
 
