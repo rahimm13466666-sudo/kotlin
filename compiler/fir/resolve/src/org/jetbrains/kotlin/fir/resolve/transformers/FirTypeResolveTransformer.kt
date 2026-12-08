@@ -598,12 +598,13 @@ open class FirTypeResolveTransformer(
         ).asReversed()
 
         val scopesToAdd = mutableListOf<FirScope>()
-        val staticScopesToAdd = mutableListOf<FirScope>()
+        // Only needed with ImprovedTypeParameterCapturing, otherwise static scopes are computed by addScopes
+        val staticScopesToAdd = if (LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()) mutableListOf<FirScope>() else null
 
         for (superType in superTypes) {
             superType.lookupTag.getNestedClassifierScope(session, scopeSession)?.let { nestedClassifierScope ->
                 scopesToAdd.add(nestedClassifierScope.wrapNestedClassifierScopeWithSubstitutionForSuperType(superType, session))
-                staticScopesToAdd.add(nestedClassifierScope.wrapNestedClassifierScopeWithoutSubstitution())
+                staticScopesToAdd?.add(nestedClassifierScope.wrapNestedClassifierScopeWithoutSubstitution())
             }
         }
 
@@ -616,15 +617,15 @@ open class FirTypeResolveTransformer(
                 ?.let(session::nestedClassifierScope)
                 ?.let {
                     scopesToAdd.add(it)
-                    staticScopesToAdd.add(it)
+                    staticScopesToAdd?.add(it)
                 }
 
             session.nestedClassifierScope(firClass)?.let {
                 scopesToAdd.add(it)
-                staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
+                staticScopesToAdd?.add(it.wrapNestedClassifierScopeWithoutSubstitution())
             }
 
-            if (LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()) {
+            if (staticScopesToAdd != null) {
                 if (firClass.typeParameters.isNotEmpty()) {
                     scopesToAdd.add(FirMemberTypeParameterScope(firClass))
                 }
@@ -637,10 +638,10 @@ open class FirTypeResolveTransformer(
         } else {
             session.nestedClassifierScope(firClass)?.let {
                 scopesToAdd.add(it)
-                staticScopesToAdd.add(it.wrapNestedClassifierScopeWithoutSubstitution())
+                staticScopesToAdd?.add(it.wrapNestedClassifierScopeWithoutSubstitution())
             }
 
-            if (LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()) {
+            if (staticScopesToAdd != null) {
                 scopes = scopes.addingAll(scopesToAdd)
                 staticScopes = staticScopes.addingAll(staticScopesToAdd)
             } else {

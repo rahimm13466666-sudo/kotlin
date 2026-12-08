@@ -21,11 +21,22 @@ object B : A<String>() {
 
     class Nested {
         val refFoo: A<String>.Inner.() -> Unit = Inner::foo
+        val refFoo2: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>.() -> Unit = Inner::foo
         val refBar: A<String>.Inner.() -> Int = Inner::bar
         val kRefFoo = Inner::foo
         val kRefBar = Inner::bar
         val refIncorrect: A<*>.Inner.() -> Unit = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
         val kRefIncorrect = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
+
+        companion object {
+            val refFoo: A<String>.Inner.() -> Unit = Inner::foo
+            val refFoo2: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>.() -> Unit = Inner::foo
+            val refBar: A<String>.Inner.() -> Int = Inner::bar
+            val kRefFoo = Inner::foo
+            val kRefBar = Inner::bar
+            val refIncorrect: A<*>.Inner.() -> Unit = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
+            val kRefIncorrect = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
+        }
     }
 }
 

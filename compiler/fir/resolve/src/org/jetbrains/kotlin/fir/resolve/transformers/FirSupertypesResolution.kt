@@ -185,6 +185,7 @@ private fun createOtherScopesForNestedClassesOrCompanion(
     forStaticNestedClass: Boolean,
 ): Collection<FirScope> {
     val wrapWithoutSubstitution = forStaticNestedClass &&
+            klass.classKind != OBJECT &&
             session.languageVersionSettings.supportsFeature(ImprovedTypeParameterCapturing)
     return mutableListOf<FirScope>().apply {
         // Note: from higher priority to lower priority

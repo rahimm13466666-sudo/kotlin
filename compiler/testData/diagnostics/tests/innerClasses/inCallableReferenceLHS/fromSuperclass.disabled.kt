@@ -21,11 +21,22 @@ object B : A<String>() {
 
     class Nested {
         val refFoo: A<String>.Inner.() -> Unit = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::foo
+        val refFoo2: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>.() -> Unit = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::foo
         val refBar: A<String>.Inner.() -> Int = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::bar
         val kRefFoo = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::foo
         val kRefBar = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::bar
         val refIncorrect: A<*>.Inner.() -> Unit = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
         val kRefIncorrect = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
+
+        companion object {
+            val refFoo: A<String>.Inner.() -> Unit = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::foo
+            val refFoo2: <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>.() -> Unit = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::foo
+            val refBar: A<String>.Inner.() -> Int = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::bar
+            val kRefFoo = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::foo
+            val kRefBar = <!OUTER_CLASS_ARGUMENTS_REQUIRED!>Inner<!>::bar
+            val refIncorrect: A<*>.Inner.() -> Unit = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
+            val kRefIncorrect = <!WRONG_NUMBER_OF_TYPE_ARGUMENTS!>A<!>.Inner::foo
+        }
     }
 }
 

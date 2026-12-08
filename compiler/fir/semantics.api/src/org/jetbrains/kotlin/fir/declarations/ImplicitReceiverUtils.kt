@@ -29,7 +29,6 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeStubType
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addIfNotNull
-import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 
 fun SessionAndScopeSessionHolder.collectTowerDataElementsForClass(owner: FirClass, defaultType: ConeKotlinType): TowerElementsForClass {
     val allImplicitCompanionValues = mutableListOf<ImplicitReceiverValue<*>>()
@@ -92,6 +91,8 @@ class TowerElementsForClass(
 ) {
     val hasStaticScopeOrOwnerSymbol: Boolean
         get() = staticScope != null || staticScopeOwnerSymbol != null
+
+    val staticScopeWithoutSubstitution: FirContainingNamesAwareScope? = staticScope?.wrapNestedClassifierScopeWithoutSubstitution()
 }
 
 data class FirTowerDataContext private constructor(
@@ -227,7 +228,11 @@ data class FirTowerDataContext private constructor(
         outerTypeParametersCaptured: Boolean,
     ): FirTowerDataElement {
         return FirTowerDataElement(
-            scope = towerElementsForClass.staticScope?.applyIf(!outerTypeParametersCaptured) { wrapNestedClassifierScopeWithoutSubstitution() },
+            scope = if (outerTypeParametersCaptured) {
+                towerElementsForClass.staticScope
+            } else {
+                towerElementsForClass.staticScopeWithoutSubstitution
+            },
             implicitReceiver = null,
             staticScopeOwnerSymbol = towerElementsForClass.staticScopeOwnerSymbol,
             isLocal = false,
