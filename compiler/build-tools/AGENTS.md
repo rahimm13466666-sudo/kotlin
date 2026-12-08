@@ -79,9 +79,11 @@ BTA version X is guaranteed to work with implementation versions [X-3, X+1]
 
 ### Compatibility wrappers
 
-The API can be newer than the loaded implementation. `KotlinWrapperPre<version>` classes cover the difference: each one adapts
-implementations older than `<version>` to the current API. An implementation gets every wrapper whose version is newer than its own
-(see `KotlinToolchains.toCompatibilityWrapper`).
+The API can be newer than the loaded implementation. `KotlinWrapperPre<version>` classes adapt implementations older than
+`<version>` to the current API. An implementation gets every wrapper whose version is newer than its own
+(see `KotlinToolchains.toCompatibilityWrapper`). The exception is implementations loaded through `kotlin-build-tools-compat`
+(compilers < 2.3.0): the compat adapter is frozen at 2.5.0, so they get only the wrappers newer than 2.5.0, regardless of their
+actual compiler version.
 
 - When investigating a problem that occurs only with an older implementation, check the wrappers applied to it, not only the
   implementation itself
@@ -128,7 +130,8 @@ it has the full conventions. Key rules:
 - Keep test classes small — tests run in parallel
 - Use the scenario DSL for incremental compilation tests; see `src/testExample/kotlin/ExampleIncrementalScenarioTest.kt`
 - Pick the parameterized annotation from `src/main/kotlin/compilation/model/TestAnnotations.kt` by what the test depends on
-- Test what BTA is responsible for; check compiler output only as proof of that, do not cover the variants of a compiler feature
+- Test what BTA itself implements, not what the Kotlin compiler implements; check compiler output only where it matters for the
+  integration of BTA with the compiler
 - Compare versions with `KotlinToolingVersion`, not as strings; skip with `assumeTrue`, not with an early `return`
 - Check the result, not only success or failure: prefer exact assertions, and use `expectFailWithError` for expected failures
 - Look through `src/main/resources/modules` for a suitable module before adding new test data

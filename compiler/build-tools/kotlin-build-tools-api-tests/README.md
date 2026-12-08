@@ -46,9 +46,9 @@ Few rules you should follow while writing tests:
   an entry to `businessLogicTestSuits` in the [build.gradle.kts](./build.gradle.kts)
 - All test classes should extend [BaseTest](./src/main/kotlin/BaseTest.kt)
 - Set the `@TestMetadata(...)` annotation to provide convenient Intellij IDEA navigation to the test data. It does not support navigation to multiple test data locations, thus please put a link to at least one tested module
-- Test what BTA is responsible for: options and defaults, incremental compilation, results, errors. Check compiler output when it
-  proves that this works (an option or a plugin setting took effect, incremental compilation gave the right result), but do not
-  cover the variants of a compiler feature here
+- Test what BTA itself implements, not what the Kotlin compiler implements. Check compiler output only where it matters for the
+  integration of BTA with the compiler (for example, an option or a plugin setting reached the compiler), and do not cover the
+  variants of a compiler feature here
 - Compare versions with `KotlinToolingVersion`, not as strings: as a string, a pre-release (`X.Y.Z-Beta1`) is greater than its release
   (`X.Y.Z`). For a feature new in `X.Y.Z`, use `KotlinToolingVersion(X, Y, Z, "snapshot")` as the threshold: every `-dev`, `-Beta`
   and `-RC` build of `X.Y.Z` passes it. With `null` instead of `"snapshot"`, pre-release builds of `X.Y.Z` do not pass.
