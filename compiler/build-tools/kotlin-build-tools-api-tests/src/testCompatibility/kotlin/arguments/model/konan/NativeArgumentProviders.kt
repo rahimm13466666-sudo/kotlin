@@ -13,10 +13,12 @@ import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerArguments.Com
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerArguments.Companion.LIBRARY
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerArguments.Companion.TARGET
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments.Companion.INCLUDE_BINARY
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments.Companion.MANIFEST
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments.Companion.NOPACK
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments.Companion.X_HEADER_KLIB_PATH
 import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments.Companion.X_MANIFEST_NATIVE_TARGETS
+import org.jetbrains.kotlin.buildtools.api.arguments.NativeCompilerKlibArguments.Companion.X_REFINES_PATHS
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.KonanTarget
 import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaV2StrategyAgnosticCompilationTestArgumentProvider
@@ -99,7 +101,19 @@ private val friendModules: List<Path> = listOf(
     testBaseDir.resolve("path/to/friend2.klib"),
 )
 
+private val refinesPaths: List<Path> = listOf(
+    testBaseDir.resolve("path/to/refines1"),
+    testBaseDir.resolve("path/to/refines2"),
+)
+
+private val includedBinaries: List<Path> = listOf(
+    testBaseDir.resolve("path/to/binary1.bc"),
+    testBaseDir.resolve("path/to/binary2.bc"),
+)
+
 private fun List<Path>.joinToPathString(): String = joinToString(File.pathSeparator) { it.toFile().absolutePath }
+
+private fun List<Path>.joinToCommaSeparatedString(): String = joinToString(",") { it.toFile().absolutePath }
 
 private val nativeCompilerArguments: List<NativeArgumentTestDescriptor<*>> = listOf(
     NativeArgumentTestDescriptor(
@@ -154,6 +168,30 @@ private val nativeCompilerArguments: List<NativeArgumentTestDescriptor<*>> = lis
         expectedArgumentStringsFor = { value -> listOf("-friend-modules", value) },
         setArgumentValue = { value -> (this as NativeCompilerArguments.Builder)[FRIEND_MODULES] = value },
         getArgumentValue = { (this as NativeCompilerArguments)[FRIEND_MODULES] },
+    ),
+    NativeArgumentTestDescriptor(
+        argumentName = "Xrefines-paths",
+        argument = X_REFINES_PATHS,
+        availableSinceVersion = X_REFINES_PATHS.availableSinceVersion,
+        argumentValues = listOf(refinesPaths, refinesPaths.take(1)),
+        argumentRawValues = listOf(refinesPaths.joinToCommaSeparatedString(), refinesPaths.take(1).joinToCommaSeparatedString()),
+        invalidArgumentValues = listOf(listOf(testBaseDir.resolve("path/with,comma"))),
+        valueString = { value -> value?.joinToCommaSeparatedString() },
+        expectedArgumentStringsFor = { value -> listOf("-Xrefines-paths=$value") },
+        setArgumentValue = { value -> (this as NativeCompilerKlibArguments.Builder)[X_REFINES_PATHS] = value },
+        getArgumentValue = { (this as NativeCompilerKlibArguments)[X_REFINES_PATHS] },
+    ),
+    NativeArgumentTestDescriptor(
+        argumentName = "include-binary",
+        argument = INCLUDE_BINARY,
+        availableSinceVersion = INCLUDE_BINARY.availableSinceVersion,
+        argumentValues = listOf(includedBinaries, includedBinaries.take(1)),
+        argumentRawValues = listOf(includedBinaries.joinToCommaSeparatedString(), includedBinaries.take(1).joinToCommaSeparatedString()),
+        invalidArgumentValues = listOf(listOf(testBaseDir.resolve("path/with,comma.bc"))),
+        valueString = { value -> value?.joinToCommaSeparatedString() },
+        expectedArgumentStringsFor = { value -> listOf("-include-binary", value) },
+        setArgumentValue = { value -> (this as NativeCompilerKlibArguments.Builder)[INCLUDE_BINARY] = value },
+        getArgumentValue = { (this as NativeCompilerKlibArguments)[INCLUDE_BINARY] },
     ),
     NativeArgumentTestDescriptor(
         argumentName = "manifest",
