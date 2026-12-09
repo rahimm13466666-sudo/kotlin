@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.syntax
 
+import kotlin.jvm.JvmExposeBoxed
+
 /**
  * Tree-agnostic counterparts of PSI token sets (e.g., `KtTokens.MODALITY_MODIFIERS`, `psiUtil.UNWRAPPABLE_TOKEN_TYPES`).
  * Each set must contain the same elements as its PSI counterpart, which can't be referenced here.
@@ -21,6 +23,8 @@ package org.jetbrains.kotlin.syntax
  * - Their own `SyntaxElementTypeSet`. A set isn't added here just for the LightTree and KMP implementations of the same
  *   functionality: the LightTree implementation uses the PSI token set and is going to be removed eventually.
  */
+@OptIn(ExperimentalStdlibApi::class)
+@JvmExposeBoxed
 public object KotlinSyntaxIdSets {
     public val UNWRAPPABLE_TOKEN_TYPES: SyntaxIdSet = SyntaxIdSet.of(
         KotlinSyntaxNodeTypeIds.PARENTHESIZED,
