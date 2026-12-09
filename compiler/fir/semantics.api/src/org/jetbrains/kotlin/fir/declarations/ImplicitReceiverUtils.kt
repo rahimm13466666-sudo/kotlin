@@ -8,8 +8,10 @@ package org.jetbrains.kotlin.fir.declarations
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionAndScopeSessionHolder
+import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.resolve.calls.ImplicitContextParameterValue
 import org.jetbrains.kotlin.fir.resolve.calls.ImplicitDispatchReceiverValue
@@ -21,6 +23,7 @@ import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.scopes.impl.FirLocalScope
 import org.jetbrains.kotlin.fir.scopes.impl.wrapNestedClassifierScopeWithSubstitutionForSuperType
 import org.jetbrains.kotlin.fir.scopes.impl.wrapNestedClassifierScopeWithoutSubstitution
+import org.jetbrains.kotlin.fir.scopes.impl.staticScopeWithoutSubstitution
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -29,6 +32,7 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeStubType
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addIfNotNull
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 fun SessionAndScopeSessionHolder.collectTowerDataElementsForClass(owner: FirClass, defaultType: ConeKotlinType): TowerElementsForClass {
     val allImplicitCompanionValues = mutableListOf<ImplicitReceiverValue<*>>()
@@ -41,8 +45,13 @@ fun SessionAndScopeSessionHolder.collectTowerDataElementsForClass(owner: FirClas
     }
     allImplicitCompanionValues.addIfNotNull(companionReceiver)
 
+    // The lists/scopes without substitution are only used with ImprovedTypeParameterCapturing
+    val improvedTypeParameterCapturing = session.languageVersionSettings.supportsFeature(LanguageFeature.ImprovedTypeParameterCapturing)
+
     val superClassesStaticsAndCompanionReceivers = mutableListOf<FirTowerDataElement>()
-    val superClassesStaticsAndCompanionReceiversWithoutSubstitutor = mutableListOf<FirTowerDataElement>()
+    val superClassesStaticsAndCompanionReceiversWithoutSubstitutor = runIf(improvedTypeParameterCapturing) {
+        mutableListOf<FirTowerDataElement>()
+    }
     for (superType in lookupSuperTypes(owner, lookupInterfaces = false, deep = true, useSiteSession = session, substituteTypes = true)) {
         val expandedType = superType.fullyExpandedClassLikeType() ?: continue
         val superClass = expandedType.lookupTag.toRegularClassSymbol()?.fir ?: continue
@@ -50,8 +59,10 @@ fun SessionAndScopeSessionHolder.collectTowerDataElementsForClass(owner: FirClas
         superClass.staticScope(this)?.let {
             superClassesStaticsAndCompanionReceivers += it.wrapNestedClassifierScopeWithSubstitutionForSuperType(expandedType, session)
                 .asTowerDataElementForStaticScopeLinking(staticScopeOwnerSymbol = superClass.symbol)
-            superClassesStaticsAndCompanionReceiversWithoutSubstitutor += it.wrapNestedClassifierScopeWithoutSubstitution()
-                .asTowerDataElementForStaticScopeLinking(staticScopeOwnerSymbol = superClass.symbol)
+            superClassesStaticsAndCompanionReceiversWithoutSubstitutor?.add(
+                it.wrapNestedClassifierScopeWithoutSubstitution()
+                    .asTowerDataElementForStaticScopeLinking(staticScopeOwnerSymbol = superClass.symbol)
+            )
         }
 
         superClass.companionObjectSymbol?.let {
@@ -61,27 +72,30 @@ fun SessionAndScopeSessionHolder.collectTowerDataElementsForClass(owner: FirClas
 
             val superCompanionReceiverAsTowerDataElement = superCompanionReceiver.asTowerDataElement()
             superClassesStaticsAndCompanionReceivers += superCompanionReceiverAsTowerDataElement
-            superClassesStaticsAndCompanionReceiversWithoutSubstitutor += superCompanionReceiverAsTowerDataElement
+            superClassesStaticsAndCompanionReceiversWithoutSubstitutor?.add(superCompanionReceiverAsTowerDataElement)
             allImplicitCompanionValues += superCompanionReceiver
         }
     }
 
     val thisReceiver = ImplicitDispatchReceiverValue(owner.symbol, defaultType, session, scopeSession)
+    val staticScope = owner.staticScope(this)
 
     return TowerElementsForClass(
         thisReceiver,
-        owner.staticScope(this),
+        staticScope,
+        if (improvedTypeParameterCapturing) owner.staticScopeWithoutSubstitution(this) else staticScope,
         owner.symbol as? FirRegularClassSymbol,
         companionReceiver,
         companionObject?.staticScope(this),
         superClassesStaticsAndCompanionReceivers.asReversed(),
-        superClassesStaticsAndCompanionReceiversWithoutSubstitutor.asReversed(),
+        superClassesStaticsAndCompanionReceiversWithoutSubstitutor?.asReversed() ?: superClassesStaticsAndCompanionReceivers.asReversed(),
     )
 }
 
 class TowerElementsForClass(
     val thisReceiver: ImplicitReceiverValue<*>,
-    val staticScope: FirContainingNamesAwareScope?,
+    val staticScope: FirScope?,
+    val staticScopeWithoutSubstitution: FirScope?,
     val staticScopeOwnerSymbol: FirRegularClassSymbol?,
     val companionReceiver: ImplicitReceiverValue<*>?,
     val companionStaticScope: FirScope?,
@@ -91,8 +105,6 @@ class TowerElementsForClass(
 ) {
     val hasStaticScopeOrOwnerSymbol: Boolean
         get() = staticScope != null || staticScopeOwnerSymbol != null
-
-    val staticScopeWithoutSubstitution: FirContainingNamesAwareScope? = staticScope?.wrapNestedClassifierScopeWithoutSubstitution()
 }
 
 data class FirTowerDataContext private constructor(
