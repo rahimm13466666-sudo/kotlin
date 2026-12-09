@@ -1,5 +1,5 @@
 // Foo
-// ISSUE: KT-92231
+// ISSUE: KT-92231, KT-92576
 // LANGUAGE: +MultiPlatformProjects
 // MODULE: common
 // TARGET_PLATFORM: Common

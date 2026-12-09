@@ -1,5 +1,5 @@
 // Foo
-// ISSUE: KT-92231
+// ISSUE: KT-92231, KT-92577
 
 @Target(AnnotationTarget.CLASS, AnnotationTarget.TYPE)
 annotation class KtVararg(vararg val value: String)

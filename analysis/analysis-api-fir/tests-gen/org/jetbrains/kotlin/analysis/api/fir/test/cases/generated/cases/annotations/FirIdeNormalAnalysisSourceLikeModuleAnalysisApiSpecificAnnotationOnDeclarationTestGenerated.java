@@ -62,6 +62,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiSpecificAnnotationOn
   }
 
   @Test
+  @TestMetadata("javaTargetAnnotationWithEmptyArraySpreadArgument.kt")
+  public void testJavaTargetAnnotationWithEmptyArraySpreadArgument() {
+    run("javaTargetAnnotationWithEmptyArraySpreadArgument.kt");
+  }
+
+  @Test
   @TestMetadata("javaTargetAnnotationWithOneArgument.kt")
   public void testJavaTargetAnnotationWithOneArgument() {
     run("javaTargetAnnotationWithOneArgument.kt");
@@ -77,6 +83,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiSpecificAnnotationOn
   @TestMetadata("javaTargetAnnotationWithSeveralArguments.kt")
   public void testJavaTargetAnnotationWithSeveralArguments() {
     run("javaTargetAnnotationWithSeveralArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("javaTargetAnnotationWithUnknownNamedEmptyArrayArgument.kt")
+  public void testJavaTargetAnnotationWithUnknownNamedEmptyArrayArgument() {
+    run("javaTargetAnnotationWithUnknownNamedEmptyArrayArgument.kt");
   }
 
   @Test
@@ -98,6 +110,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiSpecificAnnotationOn
   }
 
   @Test
+  @TestMetadata("targetAnnotationWithEmptyArraySpreadArgument.kt")
+  public void testTargetAnnotationWithEmptyArraySpreadArgument() {
+    run("targetAnnotationWithEmptyArraySpreadArgument.kt");
+  }
+
+  @Test
   @TestMetadata("targetAnnotationWithOneArgument.kt")
   public void testTargetAnnotationWithOneArgument() {
     run("targetAnnotationWithOneArgument.kt");
@@ -113,6 +131,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleAnalysisApiSpecificAnnotationOn
   @TestMetadata("targetAnnotationWithSeveralArguments.kt")
   public void testTargetAnnotationWithSeveralArguments() {
     run("targetAnnotationWithSeveralArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("targetAnnotationWithUnknownNamedEmptyArrayArgument.kt")
+  public void testTargetAnnotationWithUnknownNamedEmptyArrayArgument() {
+    run("targetAnnotationWithUnknownNamedEmptyArrayArgument.kt");
   }
 
   @Test
