@@ -105,6 +105,12 @@ public class FirStandaloneNormalAnalysisSourceModuleScopeContextForPositionTestG
   }
 
   @Test
+  @TestMetadata("companionExtensionOfEnum.kt")
+  public void testCompanionExtensionOfEnum() {
+    run("companionExtensionOfEnum.kt");
+  }
+
+  @Test
   @TestMetadata("companionObjectOfGenericClassWithInner.kt")
   public void testCompanionObjectOfGenericClassWithInner() {
     run("companionObjectOfGenericClassWithInner.kt");

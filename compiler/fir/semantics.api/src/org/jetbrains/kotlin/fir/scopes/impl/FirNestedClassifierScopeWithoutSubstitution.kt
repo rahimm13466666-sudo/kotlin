@@ -6,12 +6,15 @@
 package org.jetbrains.kotlin.fir.scopes.impl
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.SessionAndScopeSessionHolder
+import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.scopes.DelicateScopeAPI
 import org.jetbrains.kotlin.fir.scopes.FirContainingNamesAwareScope
 import org.jetbrains.kotlin.fir.scopes.FirDelegatingContainingNamesAwareScope
 import org.jetbrains.kotlin.fir.scopes.getSingleClassifier
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassifierSymbol
 import org.jetbrains.kotlin.name.Name
@@ -38,3 +41,15 @@ class FirNestedClassifierScopeWithoutSubstitution internal constructor(
 fun FirContainingNamesAwareScope.wrapNestedClassifierScopeWithoutSubstitution(): FirContainingNamesAwareScope {
     return FirNestedClassifierScopeWithoutSubstitution(this)
 }
+
+/**
+ * Like [org.jetbrains.kotlin.fir.declarations.staticScope], but the nested classifier part is wrapped with
+ * [wrapNestedClassifierScopeWithoutSubstitution].
+ */
+fun FirClass.staticScopeWithoutSubstitution(sessionHolder: SessionAndScopeSessionHolder): FirContainingNamesAwareScope? =
+    scopeProvider.getStaticScope(this, sessionHolder.session, sessionHolder.scopeSession) {
+        it.wrapNestedClassifierScopeWithoutSubstitution()
+    }
+
+fun FirClassSymbol<*>.staticScopeWithoutSubstitution(sessionHolder: SessionAndScopeSessionHolder): FirContainingNamesAwareScope? =
+    fir.staticScopeWithoutSubstitution(sessionHolder)
