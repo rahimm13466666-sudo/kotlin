@@ -150,8 +150,8 @@ class TaskExecutionDiagnosticsIT : KGPBaseTest() {
                 assertNoDiagnostic(KotlinToolingDiagnostics.DeprecatedKotlinVersionKotlinDsl)
             } else {
                 val expectedVersions = """
-                    - API version: ${customizedKotlinVersion.version}
-                    - language version: ${customizedKotlinVersion.version}
+                    - API version: ${customizedKotlinVersion.version} (set via `compilerOptions.apiVersion`)
+                    - language version: ${customizedKotlinVersion.version} (set via `compilerOptions.languageVersion`)
                 """.trimIndent()
                 assertHasDiagnostic(KotlinToolingDiagnostics.DeprecatedKotlinVersionKotlinDsl, expectedVersions, expectedSeverity)
             }
