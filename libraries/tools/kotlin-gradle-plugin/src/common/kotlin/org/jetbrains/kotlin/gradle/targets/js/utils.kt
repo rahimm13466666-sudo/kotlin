@@ -5,11 +5,8 @@
 
 package org.jetbrains.kotlin.gradle.targets.js
 
-import kotlinx.serialization.json.JsonElement
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions
-import org.jetbrains.kotlin.gradle.internal.json.KgpJson
-import org.jetbrains.kotlin.gradle.internal.json.anyToJsonElement
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
 import org.jetbrains.kotlin.js.config.EcmaVersion
@@ -103,10 +100,6 @@ internal fun <T> KotlinJsIrTarget.webTargetVariant(
 } else {
     wasmVariant
 }
-
-/** Converts arbitrary Map/List/primitive trees to pretty-printed JSON. */
-internal fun json(obj: Any): String =
-    KgpJson.prettyPrintedTwoSpaceIndent.encodeToString(JsonElement.serializer(), anyToJsonElement(obj))
 
 /**
  * A converter from a string `target` option to an [EcmaVersion]

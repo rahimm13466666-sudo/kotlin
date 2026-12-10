@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.gradle.internal.json
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.add
@@ -18,40 +17,19 @@ import kotlin.test.assertFailsWith
 
 class AnyToJsonElementTest {
 
-    @Serializable
-    private data class Options(val modules: Boolean, @SerialName("export_name") val exportName: String)
-
     private data class PlainOptions(val modules: Boolean, val exportName: String?)
 
-    @Test
-    fun `null map values are left out by default`() {
-        // webpack's schema rejects an explicit null for many loader and optimization options
-        assertEquals(
-            buildJsonObject { put("modules", true) },
-            anyToJsonElement(mapOf("modules" to true, "exportName" to null)),
-        )
-    }
+    @Serializable
+    private data class SerializableOptions(val modules: Boolean)
 
     @Test
-    fun `null map values are kept with serializeNulls`() {
+    fun `null map values are kept`() {
         assertEquals(
             buildJsonObject {
                 put("modules", true)
                 put("exportName", JsonNull)
             },
-            anyToJsonElement(mapOf("modules" to true, "exportName" to null), serializeNulls = true),
-        )
-    }
-
-    @Test
-    fun `a Serializable class is written by its serializer`() {
-        // the SerialName only applies if the generated serializer is used, not the reflective fallback
-        assertEquals(
-            buildJsonObject {
-                put("modules", true)
-                put("export_name", "x")
-            },
-            anyToJsonElement(Options(modules = true, exportName = "x")),
+            anyToJsonElement(mapOf("modules" to true, "exportName" to null)),
         )
     }
 
@@ -67,8 +45,14 @@ class AnyToJsonElementTest {
     fun `any other object is rejected with its type named`() {
         val message = assertFailsWith<IllegalStateException> { anyToJsonElement(PlainOptions(modules = true, exportName = null)) }.message
         assertEquals(
-            "Cannot write ${PlainOptions::class.java.name} to a JS configuration file. Pass a Map, a list or a primitive value instead.",
+            "Cannot write ${PlainOptions::class.java.name} to package.json as a custom field. Pass a Map, a list or a primitive value instead.",
             message,
         )
+    }
+
+    @Test
+    fun `a Serializable class is rejected too`() {
+        // its serializer is not looked up at runtime: a typed value belongs in a typed model, not in an `Any` field
+        assertFailsWith<IllegalStateException> { anyToJsonElement(SerializableOptions(modules = true)) }
     }
 }

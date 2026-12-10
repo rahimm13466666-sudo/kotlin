@@ -135,7 +135,7 @@ class PackageJson(
         // Gson leaves [customFields] null in an instance it reads, see [fromSrcPackageJson].
         @Suppress("USELESS_ELVIS")
         val custom = customFields ?: emptyMap()
-        val merged = declared + custom.mapValues { (_, value) -> anyToJsonElement(value, serializeNulls = true) }
+        val merged = declared + custom.mapValues { (_, value) -> anyToJsonElement(value) }
         // not the keys of [declared], which lacks the properties that are null
         val declaredKeys = PackageJsonFile.serializer().descriptor.elementNames.toSet()
         return JsonObject(merged.filterNot { (key, value) -> key in declaredKeys && value == JsonNull })
