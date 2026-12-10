@@ -83,10 +83,6 @@ class KonanInteropModuleDeserializer(
         }
     }
 
-    // Interop Klibs have no real IR files, so the strategy is resolved once for the synthetic file name.
-    private val isFullDeserializationRequested: Boolean =
-        strategyResolver(NativeStandardInteropNames.cTypeDefinitionsFileName).theWholeWorld
-
     init {
         require(klib.isCInteropLibrary())
 
