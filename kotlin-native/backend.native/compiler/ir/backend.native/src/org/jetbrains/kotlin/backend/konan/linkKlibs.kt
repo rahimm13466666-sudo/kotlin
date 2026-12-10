@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
 import org.jetbrains.kotlin.library.KotlinLibrary
+import org.jetbrains.kotlin.library.components.ir
 import org.jetbrains.kotlin.library.isHeader
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.*
@@ -92,6 +93,10 @@ internal fun LinkKlibsContext.linkKlibs(
     val symbols = BackendNativeSymbols(this, irBuiltIns, config.configuration)
 
     irLinker.drainDeserializationQueue()
+    irLinker.loadInlineFunctionsFromCachedKlibs(
+            irLinker.allModuleFragments.filter { it.kotlinLibrary?.ir != null },
+            [symbols.suspendCoroutineUninterceptedOrReturn.owner, symbols.coroutineGetContext.owner]
+    )
     irLinker.finalizeIrLinkage(irBuiltIns)
 
     // Drop those platform library modules which remain unused (untouched) during the deserialization.

@@ -13,18 +13,33 @@ import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.IrModuleDeserializerWithBuiltIns
 import org.jetbrains.kotlin.backend.common.serialization.KotlinIrLinker
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
+import org.jetbrains.kotlin.backend.common.serialization.loadableInlineFunctionBody
+import org.jetbrains.kotlin.backend.common.serialization.loadableInlineFunctionParameterBody
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.expressions.IrBody
+import org.jetbrains.kotlin.ir.expressions.IrCall
+import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
 import org.jetbrains.kotlin.ir.objcinterop.isObjCClass
 import org.jetbrains.kotlin.ir.overrides.IrExternalOverridabilityCondition
+import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.util.KotlinMangler
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.ir.util.parentAsClass
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.metadata.isForwardDeclarationModule
+import org.jetbrains.kotlin.utils.pollFirst
+import java.util.LinkedHashMap
 
 class KonanIrLinker(
     configuration: CompilerConfiguration,
@@ -102,6 +117,65 @@ class KonanIrLinker(
             is KonanPartialModuleDeserializer -> deserializer
             is IrModuleDeserializerWithBuiltIns -> deserializer.delegate as? KonanPartialModuleDeserializer
             else -> null
+        }
+    }
+
+    fun loadInlineFunctionsFromCachedKlibs(compiledModules: List<IrModuleFragment>, intrinsicFunctionsToLoad: List<IrSimpleFunction>) {
+        val functionsToLoad = mutableSetOf<IrSimpleFunction>()
+        functionsToLoad.addAll(intrinsicFunctionsToLoad)
+
+        for (module in compiledModules) {
+            module.acceptVoid(LoadableInlineFunctionCallCollector(functionsToLoad))
+        }
+
+        while (true) {
+            val function = functionsToLoad.pollFirst() ?: break
+            val loadableState = function.loadableInlineFunctionBody ?: continue
+
+            with(loadableState.declarationDeserializer) {
+                function.withDeserializeBodies {
+                    body = deserializeStatementBody(loadableState.bodyIndex, function.startOffset) as IrBody
+                    function.loadableInlineFunctionBody = null
+
+                    for (parameter in parameters) {
+                        parameter.loadableInlineFunctionParameterBody?.let {
+                            parameter.defaultValue = deserializeExpressionBody(it.bodyIndex, parameter.startOffset)
+                            parameter.loadableInlineFunctionParameterBody = null
+                        }
+                    }
+                }
+            }
+
+            deserializeAllReachableTopLevels()
+            function.acceptVoid(LoadableInlineFunctionCallCollector(functionsToLoad))
+        }
+    }
+
+    private class LoadableInlineFunctionCallCollector(
+        private val list: MutableSet<IrSimpleFunction>,
+    ) : IrVisitorVoid() {
+        override fun visitElement(element: IrElement) {
+            element.acceptChildrenVoid(this)
+        }
+
+        override fun visitCall(expression: IrCall) {
+            visitInlineableReference(expression.symbol)
+            super.visitCall(expression)
+        }
+
+        override fun visitFunctionReference(expression: IrFunctionReference) {
+            (expression.symbol as? IrSimpleFunctionSymbol)?.let {
+                visitInlineableReference(it)
+            }
+            super.visitFunctionReference(expression)
+        }
+
+        private fun visitInlineableReference(symbol: IrSimpleFunctionSymbol) {
+            if (!symbol.isBound) return
+            val function = symbol.owner
+            if (function.isInline && function.body == null && function.loadableInlineFunctionBody != null) {
+                list.add(function)
+            }
         }
     }
 }

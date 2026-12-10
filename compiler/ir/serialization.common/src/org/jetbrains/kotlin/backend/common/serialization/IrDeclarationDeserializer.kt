@@ -317,7 +317,10 @@ class IrDeclarationDeserializer(
         return typeParameter
     }
 
-    private fun deserializeIrValueParameter(proto: ProtoValueParameter, kind: IrParameterKind, parentStart: Int?, setParent: Boolean = true): IrValueParameter =
+    private fun deserializeIrValueParameter(
+        proto: ProtoValueParameter, kind: IrParameterKind, parentStart: Int?, setParent: Boolean = true,
+        saveBodyToLoadLater: Boolean = false,
+    ): IrValueParameter =
         withDeserializedIrDeclarationBase(proto.base, parentStart, setParent) { symbol, _, startOffset, endOffset, origin, fcode ->
             val flags = ValueParameterFlags.decode(fcode)
             val nameAndType = BinaryNameAndType.decode(proto.nameType)
@@ -335,9 +338,17 @@ class IrDeclarationDeserializer(
                 isNoinline = flags.isNoInline,
                 isHidden = flags.isHidden,
             ).apply {
-                if (proto.hasDefaultValue())
-                    defaultValue = deserializeExpressionBody(proto.defaultValue, startOffset)
-                        ?: irFactory.createExpressionBody(IrCompositeImpl(startOffset, endOffset, type))
+                if (proto.hasDefaultValue()) {
+                    if (saveBodyToLoadLater) {
+                        loadableInlineFunctionParameterBody = LoadableInlineFunctionBody(proto.defaultValue, this@IrDeclarationDeserializer)
+                    } else {
+                        defaultValue = deserializeExpressionBody(proto.defaultValue, startOffset)
+                    }
+
+                    if (defaultValue == null) {
+                        defaultValue = irFactory.createExpressionBody(IrCompositeImpl(startOffset, endOffset, type))
+                    }
+                }
             }
         }
 
@@ -546,6 +557,7 @@ class IrDeclarationDeserializer(
                 returnType = deserializeIrType(nameType.typeIndex)
 
                 withBodyGuard {
+                    val saveBodyToLoadLater = !areFunctionBodiesDeserialized && this is IrSimpleFunction && isInline
                     parameters = buildList {
                         if (proto.hasDispatchReceiver()) {
                             add(deserializeIrValueParameter(proto.dispatchReceiver, IrParameterKind.DispatchReceiver, startOffset))
@@ -557,12 +569,16 @@ class IrDeclarationDeserializer(
                             add(deserializeIrValueParameter(proto.extensionReceiver, IrParameterKind.ExtensionReceiver, startOffset))
                         }
                         proto.regularParameterList.mapTo(this) { proto ->
-                            deserializeIrValueParameter(proto, IrParameterKind.Regular, startOffset)
+                            deserializeIrValueParameter(proto, IrParameterKind.Regular, startOffset, saveBodyToLoadLater = saveBodyToLoadLater)
                         }
                     }.compactIfPossible()
-                    body =
-                        if (proto.hasBody()) deserializeStatementBody(proto.body, startOffset) as IrBody?
-                        else null
+                    if (proto.hasBody()) {
+                        if (saveBodyToLoadLater) {
+                            loadableInlineFunctionBody = LoadableInlineFunctionBody(proto.body, this@IrDeclarationDeserializer)
+                        } else {
+                            body = deserializeStatementBody(proto.body, startOffset) as IrBody?
+                        }
+                    }
                 }
             }
         }
