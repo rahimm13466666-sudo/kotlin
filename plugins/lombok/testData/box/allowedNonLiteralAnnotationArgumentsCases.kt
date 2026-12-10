@@ -1,10 +1,10 @@
-// ISSUE: KT-86817
+// ISSUE: KT-86817, KT-92593
 //
-// The runtime counterpart of diagnostics/nonLiteralAnnotationArguments_cases.kt: the same boundary
+// The runtime counterpart of diagnostics/nonLiteralAnnotationArguments.kt: the same boundary
 // values, here compiled all the way and executed. The Java classes carry the same annotations so
 // the members real Lombok generates for them can be called next to the ones the plugin generates
 // for Kotlin. Where the two disagree today the Java call is left in a comment with a note, and
-// the declarations that are not yet supported on Kotlin classes stay commented out as well.
+// the declarations that are not yet supported on Kotlin classes stay commented out as well. (KT-92593)
 //
 // The boundary values themselves name JVM members that the JVM accepts but a DEX file cannot
 // hold - factories named " make " and " ", a builder class named "" or My*Builder - so the
@@ -148,84 +148,70 @@ import lombok.Builder
 import lombok.Data
 import lombok.NoArgsConstructor
 
-// `staticName` and `staticConstructor` are resolved through `getNonBlankStringArgument`: a padded
-// value is trimmed (`" make "` names the factory `make()`), and a blank one means "not specified",
-// so a plain constructor is generated instead of a static factory.
+class KotlinLombokCases {
+    // `staticName` and `staticConstructor` are resolved through `getNonBlankStringArgument`: a padded
+    // value is trimmed (`" make "` names the factory `make()`), and a blank one means "not specified",
+    // so a plain constructor is generated instead of a static factory.
 
-@NoArgsConstructor(staticName = " make ")
-class NoArgsStaticNamePadded
+    @NoArgsConstructor(staticName = " make ")
+    class NoArgsStaticNamePadded
 
-@NoArgsConstructor(staticName = "")
-class NoArgsStaticNameEmpty
+    @NoArgsConstructor(staticName = "")
+    class NoArgsStaticNameEmpty
 
-@NoArgsConstructor(staticName = " ")
-class NoArgsStaticNameBlank
+    @NoArgsConstructor(staticName = " ")
+    class NoArgsStaticNameBlank
 
-@Data(staticConstructor = " of ")
-class DataStaticConstructorPadded(val x: Int)
+    @Data(staticConstructor = " of ")
+    class DataStaticConstructorPadded(val x: Int)
 
-@Data(staticConstructor = " ")
-class DataStaticConstructorBlank(val x: Int)
+    @Data(staticConstructor = " ")
+    class DataStaticConstructorBlank(val x: Int)
 
-// @AllArgsConstructor, @RequiredArgsConstructor and @Value are not yet supported on Kotlin classes:
-// @AllArgsConstructor(staticName = " create ")
-// class AllArgsConstructorStaticNamePadded(val x: Int)
-//
-// @RequiredArgsConstructor(staticName = " of ")
-// class RequiredArgsConstructorStaticNamePadded(val x: Int)
-//
-// @Value(staticConstructor = " of ")
-// class ValueStaticConstructorPadded(val x: Int)
+    // A blank `setterPrefix` means "no prefix": the plain setters are generated either way.
 
-// A blank `setterPrefix` means "no prefix": the plain setters are generated either way.
+    @Builder(setterPrefix = "")
+    class BuilderSetterPrefixEmpty(val name: String)
 
-@Builder(setterPrefix = "")
-class BuilderSetterPrefixEmpty(val name: String)
+    @Builder(setterPrefix = " ")
+    class BuilderSetterPrefixBlank(val name: String)
 
-@Builder(setterPrefix = " ")
-class BuilderSetterPrefixBlank(val name: String)
+    // TODO: KT-86149
+    // @SuperBuilder is not yet supported on Kotlin classes:
+    // @SuperBuilder(setterPrefix = "")
+    // class SuperBuilderSetterPrefixEmpty(val name: String)
 
-// @SuperBuilder is not yet supported on Kotlin classes:
-// @SuperBuilder(setterPrefix = "")
-// class SuperBuilderSetterPrefixEmpty(val name: String)
+    // `builderClassName = ""` keeps the default <Type>Builder name the way Lombok does, and `*` is the
+    // template Lombok substitutes with the annotated type's name ("My*Builder" on
+    // BuilderClassNameTemplate builds MyBuilderClassNameTemplateBuilder).
 
-// `builderClassName = ""` keeps the default <Type>Builder name the way Lombok does, and `*` is the
-// template Lombok substitutes with the annotated type's name ("My*Builder" on
-// BuilderClassNameTemplate builds MyBuilderClassNameTemplateBuilder).
+    @Builder(builderClassName = "")
+    class BuilderClassNameEmpty(val x: Int)
 
-@Builder(builderClassName = "")
-class BuilderClassNameEmpty(val x: Int)
-
-@Builder(builderClassName = "My*Builder")
-class BuilderClassNameTemplate(val x: Int)
-
-// @Accessors is not yet supported on Kotlin classes:
-// @Accessors(prefix = ["m", ""])
-// class AccessorsPrefixWithEmptyElement
-//
-// @Accessors(prefix = ["_"])
-// class AccessorsUnderscorePrefix
+    @Builder(builderClassName = "My*Builder")
+    class BuilderClassNameTemplate(val x: Int)
+}
 
 fun box(): String {
     // The plugin trims a padded name, so the factory is make().
-    NoArgsStaticNamePadded.make()
+    KotlinLombokCases.NoArgsStaticNamePadded.make()
     // A blank name means "not specified": the generated constructor is used instead of a factory.
-    NoArgsStaticNameEmpty()
-    NoArgsStaticNameBlank()
+    KotlinLombokCases.NoArgsStaticNameEmpty()
+    KotlinLombokCases.NoArgsStaticNameBlank()
 
-    val dataPadded = DataStaticConstructorPadded.of(1)
+    val dataPadded = KotlinLombokCases.DataStaticConstructorPadded.of(1)
     if (dataPadded.x != 1) return "fail 1: padded static constructor"
-    val dataBlank = DataStaticConstructorBlank(1)
+    val dataBlank = KotlinLombokCases.DataStaticConstructorBlank(1)
     if (dataBlank.x != 1) return "fail 2: blank static constructor"
 
-    val builderSetterPrefixEmpty = BuilderSetterPrefixEmpty.builder().name("x").build()
+    val builderSetterPrefixEmpty = KotlinLombokCases.BuilderSetterPrefixEmpty.builder().name("x").build()
     if (builderSetterPrefixEmpty.name != "x") return "fail 3: empty setter prefix"
-    val builderSetterPrefixBlank = BuilderSetterPrefixBlank.builder().name("y").build()
+    val builderSetterPrefixBlank = KotlinLombokCases.BuilderSetterPrefixBlank.builder().name("y").build()
     if (builderSetterPrefixBlank.name != "y") return "fail 4: blank setter prefix"
 
-    val builderClassNameEmpty = BuilderClassNameEmpty.builder().x(1).build()
+    val builderClassNameEmpty = KotlinLombokCases.BuilderClassNameEmpty.builder().x(1).build()
     if (builderClassNameEmpty.x != 1) return "fail 5: empty builder class name"
-    val builderClassNameTemplate = BuilderClassNameTemplate.builder().x(2).build()
+    val builderClassNameTemplate = KotlinLombokCases.BuilderClassNameTemplate.builder().x(2).build()
     if (builderClassNameTemplate.x != 2) return "fail 6: builder class name template"
 
     // The same annotations on Java classes, where Lombok itself generates the members.
@@ -243,6 +229,7 @@ fun box(): String {
     javaAccessors.setFoo(7)
     if (javaAccessors.getFoo() != 7) return "fail 11: java accessors setter"
 
+    // TODO: KT-92593
     // The padded and blank names on the Java classes diverge: Lombok uses the value verbatim
     // (" make ", " ", " of "), a name no source language can even write, while the plugin trims
     // it - which is exactly why only the Kotlin classes above can exercise these values:
