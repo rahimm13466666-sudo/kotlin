@@ -204,7 +204,6 @@ private fun LinkKlibsContext.scheduleDependenciesForDeserialization(
         val isFullyCachedLibrary = config.cachedLibraries.isLibraryCached(library) && library !in config.librariesToCache
 
         val deserializationStrategy = when {
-            isFullyCachedLibrary && library.isHeader -> DeserializationStrategy.WITH_INLINE_BODIES
             isFullyCachedLibrary && library in librariesWithCExportsFromIr -> DeserializationStrategy.ALL_DECLARATION_HEADERS
             isFullyCachedLibrary -> DeserializationStrategy.ONLY_REFERENCED_DECLARATION_HEADERS
             library in exportedDependencies -> DeserializationStrategy.ALL
