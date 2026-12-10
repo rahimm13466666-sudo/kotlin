@@ -137,10 +137,37 @@ class PackageJsonTest {
     }
 
     @Test
-    fun `customField rejects a plain object`(@TempDir tempDir: File) {
-        val packageJson = PackageJson(name = "foo", version = "1.0.0").apply { customField("author", Author("Jane", email = null)) }
+    fun `customField writes a plain object field by field, as Gson always did`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0")
+            .apply { customField("author", Author("Jane", email = null)) }
+            .saveTo(target)
 
-        assertThrows<IllegalStateException> { packageJson.saveTo(tempDir.resolve("package.json")) }
+        assertEquals(
+            buildJsonObject {
+                put("name", "Jane")
+                put("email", JsonNull)
+            },
+            parsePackageJsonObject(target)["author"],
+        )
+    }
+
+    @Test
+    fun `resolutions are written after the dependencies and before the custom fields`(@TempDir tempDir: File) {
+        val target = tempDir.resolve("package.json")
+        PackageJson(name = "foo", version = "1.0.0")
+            .apply {
+                resolutions = mapOf("left-pad" to "1.3.0")
+                customField("license", "MIT")
+            }
+            .saveTo(target)
+
+        val packageJson = parsePackageJsonObject(target)
+        assertEquals(buildJsonObject { put("left-pad", "1.3.0") }, packageJson["resolutions"])
+        assertEquals(
+            listOf("name", "version", "devDependencies", "dependencies", "peerDependencies", "optionalDependencies", "bundledDependencies", "resolutions", "license"),
+            packageJson.keys.toList(),
+        )
     }
 
     @OptIn(ExperimentalSerializationApi::class)

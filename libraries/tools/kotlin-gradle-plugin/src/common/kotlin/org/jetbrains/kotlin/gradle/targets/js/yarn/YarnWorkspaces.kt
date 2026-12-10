@@ -101,7 +101,7 @@ class YarnWorkspaces internal constructor(
             NpmImportedPackagesVersionResolver(npmProjects, nodeJsWorldDir).resolveAndUpdatePackages()
 
         rootPackageJson.workspaces = npmProjectWorkspaces + importedProjectWorkspaces
-        rootPackageJson.customField("resolutions", resolutions)
+        rootPackageJson.resolutions = resolutions
         rootPackageJson.saveTo(
             rootPackageJsonFile
         )

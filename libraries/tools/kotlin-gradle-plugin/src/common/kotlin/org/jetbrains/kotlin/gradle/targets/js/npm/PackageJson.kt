@@ -8,6 +8,7 @@
 package org.jetbrains.kotlin.gradle.targets.js.npm
 
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable as JsonSerializable
 import kotlinx.serialization.descriptors.elementNames
@@ -17,7 +18,6 @@ import kotlinx.serialization.json.jsonObject
 import org.gradle.api.Action
 import org.gradle.api.GradleException
 import org.jetbrains.kotlin.gradle.internal.json.KgpJson
-import org.jetbrains.kotlin.gradle.internal.json.anyToJsonElement
 import org.jetbrains.kotlin.gradle.internal.json.removeBom
 import java.io.File
 import java.io.Serializable
@@ -68,6 +68,9 @@ class PackageJson(
     @Suppress("USELESS_ELVIS")
     val bundledDependencies = mutableListOf<String>()
         get() = field ?: mutableListOf()
+
+    /** Yarn's dependency version overrides. Set on the root package.json of the Yarn workspace only. */
+    internal var resolutions: Map<String, String>? = null
 
     fun customField(pair: Pair<String, Any?>) {
         customFields[pair.first] = pair.second
@@ -130,17 +133,28 @@ class PackageJson(
             peerDependencies = peerDependencies,
             optionalDependencies = optionalDependencies,
             bundledDependencies = bundledDependencies,
+            resolutions = resolutions,
         )
         val declared = KgpJson.default.encodeToJsonElement(PackageJsonFile.serializer(), file).jsonObject
         // Gson leaves [customFields] null in an instance it reads, see [fromSrcPackageJson].
         @Suppress("USELESS_ELVIS")
         val custom = customFields ?: emptyMap()
-        val merged = declared + custom.mapValues { (_, value) -> anyToJsonElement(value) }
+        val merged = declared + customFieldsToJson(custom)
         // not the keys of [declared], which lacks the properties that are null
         val declaredKeys = PackageJsonFile.serializer().descriptor.elementNames.toSet()
         return JsonObject(merged.filterNot { (key, value) -> key in declaredKeys && value == JsonNull })
     }
 }
+
+/**
+ * The values of [PackageJson.customField] are `Any?`, so there is no serializer for them; Gson writes them as it did
+ * before the migration, nulls included, and kotlinx-serialization only merges the result. This goes away together
+ * with the `Any?` overloads of [PackageJson.customField].
+ */
+private fun customFieldsToJson(customFields: Map<String, Any?>): JsonObject =
+    KgpJson.default.parseToJsonElement(customFieldsGson.toJson(customFields)).jsonObject
+
+private val customFieldsGson = GsonBuilder().serializeNulls().create()
 
 /** Keeps its original Gson reader, so [moduleName] and the obsolete npm resolution read package.json as before. */
 fun fromSrcPackageJson(packageJson: File?): PackageJson? =
@@ -169,6 +183,7 @@ internal class PackageJsonFile(
     val peerDependencies: Map<String, String>?,
     val optionalDependencies: Map<String, String>?,
     val bundledDependencies: List<String>?,
+    val resolutions: Map<String, String>?,
 )
 
 internal fun packageJson(

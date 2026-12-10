@@ -7,11 +7,6 @@ package org.jetbrains.kotlin.gradle.internal.json
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
 
 /**
  * Pre-configured [Json] instances for use inside the Kotlin Gradle Plugin.
@@ -70,39 +65,4 @@ internal object KgpJson {
 
 /** kotlinx-serialization fails on a leading byte order mark. */
 internal fun String.removeBom(): String = removePrefix("\uFEFF")
-
-/**
- * Converts the values build authors pass to `PackageJson.customField` as `Any?`, which can only be written at runtime.
- *
- * Only JSON-like values are accepted: maps, collections, arrays and primitives. A null, nested ones included, is kept
- * as the build author set it. Anything else fails, so a typo or private state never ends up in a generated file.
- */
-internal fun anyToJsonElement(value: Any?): JsonElement = when (value) {
-    null -> JsonNull
-    is JsonElement -> value
-    is Boolean -> JsonPrimitive(value)
-    is Number -> JsonPrimitive(value)
-    is Char -> JsonPrimitive(value.toString())
-    is Map<*, *> -> buildJsonObject {
-        value.forEach { (k, v) -> put(k.toString(), anyToJsonElement(v)) }
-    }
-    is Iterable<*> -> buildJsonArray {
-        value.forEach { add(anyToJsonElement(it)) }
-    }
-    is Array<*> -> anyToJsonElement(value.asList())
-    is Enum<*> -> JsonPrimitive(value.name)
-    is CharSequence -> JsonPrimitive(value.toString())
-    else -> primitiveArrayToJsonElement(value)
-        ?: error("Cannot write ${value.javaClass.name} to package.json as a custom field. Pass a Map, a list or a primitive value instead.")
-}
-
-/** `null` unless [value] is an IntArray, BooleanArray or another primitive array, which are not `Array<*>`. */
-private fun primitiveArrayToJsonElement(value: Any): JsonElement? {
-    if (!value.javaClass.isArray) return null
-    return buildJsonArray {
-        for (i in 0 until java.lang.reflect.Array.getLength(value)) {
-            add(anyToJsonElement(java.lang.reflect.Array.get(value, i)))
-        }
-    }
-}
 
