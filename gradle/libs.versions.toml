@@ -9,6 +9,8 @@ gradle-plugin-publish = "2.1.1"
 gradle-crypto-checksum = "1.4.0"
 # The version for foojay should be synced with the version in repo/gradle-settings-conventions/settings.gradle.kts
 gradle-toolchains-foojay-resolver = "1.0.0"
+# The version of the Tooling API should be synced with the Gradle version in gradle/wrapper/gradle-wrapper.properties;
+# a Tooling API release is guaranteed to support the next major Gradle version
 gradle-tooling-api = "9.9.2"
 # guava and failureaccess should be aligned relatively
 guava = "33.3.1-jre"
