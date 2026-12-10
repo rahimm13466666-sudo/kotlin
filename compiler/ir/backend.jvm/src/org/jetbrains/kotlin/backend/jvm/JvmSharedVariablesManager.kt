@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.kotlin.backend.common.ir.SharedVariablesManager
+import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.declarations.*
@@ -95,8 +96,9 @@ class JvmSharedVariablesManager(
             }
         }
         // The `Ref` keeps the name of the variable. An encoded name tells that `element` holds the underlying value of an inline class,
-        // see [ValueClassParameterNames]. An `ObjectRef` of a type parameter holds a box, so it gets the source name.
-        val decoded = if (unboxedType == null) ValueClassParameterNames.decodeValueClassParameterNameOrNull(originalDeclaration.name.asString()) else null
+        // see [ValueClassParameterNames]. An `ObjectRef` of a type parameter or of a nested inline class holds a box, so it gets the source name.
+        val holdsUnderlyingValue = unboxedType != null && !unboxedType.isInlineClassType()
+        val decoded = if (!holdsUnderlyingValue) ValueClassParameterNames.decodeValueClassParameterNameOrNull(originalDeclaration.name.asString()) else null
         val name = if (decoded != null) Name.identifier(decoded.parameterName) else originalDeclaration.name
         return with(originalDeclaration) {
             IrVariableImpl(
