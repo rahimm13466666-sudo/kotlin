@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.config.JvmTarget
 import org.jetbrains.kotlin.config.isJvmTargetValhallaCompatible
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.load.java.JvmAbi
-import org.jetbrains.kotlin.load.java.ValueClassParameterNames
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes
@@ -199,16 +198,7 @@ fun isCapturedFieldName(fieldName: String): Boolean {
             && fieldName != ASSERTIONS_DISABLED_FIELD_NAME
             || AsmUtil.CAPTURED_THIS_FIELD == fieldName
             || AsmUtil.CAPTURED_RECEIVER_FIELD == fieldName
-            || isCapturedValueClassFieldName(fieldName)
 }
-
-/**
- * A captured value of an inline class has an encoded name that starts with `$`, see [ValueClassParameterNames].
- * So its field starts with [NON_CAPTURED_FIELD_PREFIX], but it is a captured field.
- */
-private fun isCapturedValueClassFieldName(fieldName: String): Boolean =
-    fieldName.startsWith(CAPTURED_FIELD_PREFIX) &&
-            ValueClassParameterNames.decodeValueClassParameterNameOrNull(fieldName.substring(CAPTURED_FIELD_PREFIX.length)) != null
 
 internal fun isReturnOpcode(opcode: Int) = opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN
 
