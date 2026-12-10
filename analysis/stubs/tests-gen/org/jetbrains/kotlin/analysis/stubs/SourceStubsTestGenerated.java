@@ -2422,6 +2422,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("contextParametersOnClasses.kt")
+    public void testContextParametersOnClasses() {
+      run("contextParametersOnClasses.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersOnTopLevelCallables.kt")
     public void testContextParametersOnTopLevelCallables() {
       run("contextParametersOnTopLevelCallables.kt");
