@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.symbols.impl.IrVariableSymbolImpl
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.createThisReceiverParameter
 import org.jetbrains.kotlin.ir.util.defaultValueForType
+import org.jetbrains.kotlin.load.java.ValueClassParameterNames
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
@@ -82,7 +83,8 @@ class JvmSharedVariablesManager(
 
     override fun declareSharedVariable(originalDeclaration: IrVariable): IrVariable {
         val valueType = originalDeclaration.type
-        val provider = getProvider(InlineClassAbi.unboxType(valueType) ?: valueType)
+        val unboxedType = InlineClassAbi.unboxType(valueType)
+        val provider = getProvider(unboxedType ?: valueType)
         val typeArguments = provider.refClass.typeParameters.map { valueType }
         val refType = provider.refClass.typeWith(typeArguments)
         val refConstructorCall = IrConstructorCallImpl.fromSymbolOwner(
@@ -93,7 +95,9 @@ class JvmSharedVariablesManager(
             }
         }
         // The `Ref` keeps the name of the variable. An encoded name tells that `element` holds the underlying value of an inline class,
-        // see [org.jetbrains.kotlin.load.java.ValueClassParameterNames]
+        // see [ValueClassParameterNames]. An `ObjectRef` of a type parameter holds a box, so it gets the source name.
+        val decoded = if (unboxedType == null) ValueClassParameterNames.decodeValueClassParameterNameOrNull(originalDeclaration.name.asString()) else null
+        val name = if (decoded != null) Name.identifier(decoded.parameterName) else originalDeclaration.name
         return with(originalDeclaration) {
             IrVariableImpl(
                 startOffset, endOffset, origin, IrVariableSymbolImpl(), name, refType,
