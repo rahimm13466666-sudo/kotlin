@@ -185,7 +185,7 @@ abstract class IrFileDeserializationQueue(private val parent: IrModuleWithFilesD
     /**
      * Deserializes the top-level declaration with the given [signatureAndKind].
      *
-     * A declaration is removed from the queue before it is deserialized, so it can be scheduled again
+     * A declaration is removed from the queue after it is deserialized, so it can be scheduled again
      * and get here more than once. An implementation must skip a declaration that is already deserialized.
      */
     protected abstract fun deserializeDeclaration(signatureAndKind: SignatureAndKind)
