@@ -100,12 +100,15 @@ abstract class KotlinIrLinker(
             signature: IdSignature.FileLocalSignature,
             symbolKind: BinarySymbolData.SymbolKind,
         ): IrSymbol {
-            val moduleDeserializer = firstNotNullOfModuleDeserializersOrNull(file.packageFqName) { moduleDeserializer ->
-                moduleDeserializer.fileDeserializers[file]
-            } ?: error("No file deserializer found for file: ${file.render()}")
-
-            return moduleDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signature, symbolKind)
+            val fileDeserializer = findFileDeserializer(file)
+            return fileDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signature, symbolKind)
         }
+    }
+
+    protected fun findFileDeserializer(file: IrFile): IrFileDeserializer {
+        return firstNotNullOfModuleDeserializersOrNull(file.packageFqName) { moduleDeserializer ->
+            moduleDeserializer.fileDeserializers[file]
+        } ?: error("No file deserializer found for file: ${file.render()}")
     }
 
     /**

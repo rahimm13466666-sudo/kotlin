@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.ir.expressions.IrBlockBody
 import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
 import org.jetbrains.kotlin.ir.expressions.impl.IrCompositeImpl
+import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.types.*
@@ -340,7 +341,7 @@ class IrDeclarationDeserializer(
             ).apply {
                 if (proto.hasDefaultValue()) {
                     if (saveBodyToLoadLater) {
-                        loadableInlineFunctionParameterBody = LoadableInlineFunctionBody(proto.defaultValue, this@IrDeclarationDeserializer)
+                        loadableInlineFunctionParameterBodyIndex = proto.defaultValue
                     } else {
                         defaultValue = deserializeExpressionBody(proto.defaultValue, startOffset)
                     }
@@ -574,7 +575,7 @@ class IrDeclarationDeserializer(
                     }.compactIfPossible()
                     if (proto.hasBody()) {
                         if (saveBodyToLoadLater) {
-                            loadableInlineFunctionBody = LoadableInlineFunctionBody(proto.body, this@IrDeclarationDeserializer)
+                            loadableInlineFunctionBodyIndex = proto.body
                         } else {
                             body = deserializeStatementBody(proto.body, startOffset) as IrBody?
                         }
@@ -915,3 +916,6 @@ class IrDeclarationDeserializer(
         throw IrSymbolTypeMismatchException(S::class.java, this)
     }
 }
+
+var IrSimpleFunction.loadableInlineFunctionBodyIndex: Int? by irAttribute(copyByDefault = false)
+var IrValueParameter.loadableInlineFunctionParameterBodyIndex: Int? by irAttribute(copyByDefault = false)
