@@ -678,8 +678,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                             generateEntriesGetter(baseModuleData, classIsExpect)
                         }
                         initCompanionObjectSymbolAttr()
-
-                        contextParameters.addContextParameters(modifiers?.contextLists, classSymbol)
                     }.apply {
                         this.delegateFieldsMap = delegatedFieldsMap
                         companionBlockCollector.toCompanionBlockInfoOrNull()?.let { companionBlocks = it }
