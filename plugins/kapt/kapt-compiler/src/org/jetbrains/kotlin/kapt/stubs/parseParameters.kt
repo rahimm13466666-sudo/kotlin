@@ -72,8 +72,9 @@ internal fun MethodNode.getParametersInfo(
         }
 
         // @JvmOverloads constructors and ordinary methods don't have "this" local variable
-        name = name ?: localVariables.getOrNull(index + localVariableIndexOffset)?.name?.withoutValueClassEncoding()
-                ?: irValueParameters.getOrNull(index)?.name?.identifierOrNullIfSpecial
+        // Every source can have the encoded name: the parameters of an abstract method, the local variables, and the IR parameters
+        name = (name ?: localVariables.getOrNull(index + localVariableIndexOffset)?.name
+                ?: irValueParameters.getOrNull(index)?.name?.identifierOrNullIfSpecial)?.withoutValueClassEncoding()
         if (name == null || name.startsWith("<") && name.endsWith(">")) {
             name = "p${index - startParameterIndex}"
         }
