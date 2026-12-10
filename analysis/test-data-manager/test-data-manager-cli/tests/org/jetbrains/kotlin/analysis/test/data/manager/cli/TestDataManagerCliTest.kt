@@ -79,6 +79,7 @@ private fun problem(
     file: String,
     test: String,
     testDataPath: String? = null,
+    variantChain: List<String> = emptyList(),
 ): ModuleReport.Problem = ModuleReport.Problem(
     kind = kind,
     file = file,
@@ -86,7 +87,7 @@ private fun problem(
     actualFile = null,
     test = test,
     testDataPath = testDataPath,
-    variantChain = emptyList(),
+    variantChain = variantChain,
 )
 
 private fun testError(
@@ -588,6 +589,53 @@ class TestDataManagerCliTest {
 
             """.trimIndent(),
             runText(stub, "check").second,
+        )
+    }
+
+    @Test
+    fun `problems of a test data file are listed together`() {
+        fun problem(name: String, file: String, test: String, variantChain: List<String>) = problem(
+            kind = TestDataProblemKind.MISMATCH,
+            file = "testData/$file",
+            test = test,
+            testDataPath = "testData/$name.kt",
+            variantChain = variantChain,
+        )
+
+        val stub = Stub(
+            mapOf(
+                ":mod-a" to StubModule { report ->
+                    report.failed(
+                        problems = listOf(
+                            problem("foo", "foo.ll.kt", "LLTestGenerated.testFoo", listOf("ll")),
+                            problem("bar", "bar.ll.kt", "LLTestGenerated.testBar", listOf("ll")),
+                            problem("foo", "foo.reversed.kt", "LLReversedTestGenerated.testFoo", listOf("ll", "reversed")),
+                        ),
+                    )
+                },
+                ":mod-b" to StubModule { report ->
+                    report.failed(
+                        problems = listOf(
+                            problem("foo", "foo.kt", "GoldenTestGenerated.testFoo", emptyList()),
+                            problem("bar", "bar.kt", "GoldenTestGenerated.testBar", emptyList()),
+                            problem("foo", "foo.disabled.kt", "DisabledTestGenerated.testFoo", listOf("disabled")),
+                        ),
+                    )
+                },
+            ),
+        )
+        assertEquals(
+            """
+                MISMATCH testData/bar.kt (GoldenTestGenerated.testBar)
+                MISMATCH testData/bar.ll.kt (LLTestGenerated.testBar)
+                MISMATCH testData/foo.kt (GoldenTestGenerated.testFoo)
+                MISMATCH testData/foo.ll.kt (LLTestGenerated.testFoo)
+                MISMATCH testData/foo.disabled.kt (DisabledTestGenerated.testFoo)
+                MISMATCH testData/foo.reversed.kt (LLReversedTestGenerated.testFoo)
+            """.trimIndent(),
+            runText(stub, "check", "--module", ":mod-a", "--module", ":mod-b").second.lines()
+                .filter { it.startsWith("MISMATCH") }
+                .joinToString("\n"),
         )
     }
 

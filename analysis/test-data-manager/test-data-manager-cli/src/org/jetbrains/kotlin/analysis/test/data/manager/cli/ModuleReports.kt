@@ -14,7 +14,7 @@ import kotlin.io.path.readText
 /** The module report in [file]. */
 internal class LoadedReport(val file: String, val content: ModuleReport)
 
-/** The entries of the module reports, in the order of the modules. */
+/** The entries of the module reports, see [merge]. */
 internal class MergedEntries(
     val problems: List<ModuleReport.Problem>,
     val testErrors: List<ModuleReport.TestError>,
@@ -47,11 +47,17 @@ internal fun loadReports(gradleOutput: CharSequence, runId: String): Map<String,
     return reports
 }
 
-/** The entries of the [reports] of [modules], in their order. */
+/**
+ * The entries of the [reports] of [modules], in their order. The problems of a test data file are listed together, whichever
+ * modules report them, the golden test first: the problems of its variants may name variant files that don't exist, compared
+ * with the golden one.
+ */
 internal fun merge(modules: List<String>, reports: Map<String, LoadedReport>): MergedEntries {
     val contents = modules.mapNotNull { reports[it]?.content }
     return MergedEntries(
-        problems = contents.flatMap { it.problems },
+        problems = contents.flatMap { it.problems }.sortedWith(
+            compareBy<ModuleReport.Problem> { it.testDataPath ?: it.file }.thenBy { it.variantChain.size }
+        ),
         testErrors = contents.flatMap { it.testErrors },
         recoveredTests = contents.flatMap { it.recoveredTests },
         fileActions = contents.flatMap { it.fileActions },
