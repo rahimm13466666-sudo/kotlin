@@ -217,18 +217,6 @@ internal fun Cursor.parseTypeReference(): AbiType? {
     )
 }
 
-internal fun Cursor.parseUnionType(): AbiType? {
-    parseSymbol("(") ?: return null
-    val types = buildList {
-        while (true) {
-            add(parseAbiType() ?: return null)
-            if (parseSymbol("|") == null) break
-        }
-    }
-    parseSymbol(")") ?: return null
-    return UnionTypeImpl(types)
-}
-
 internal fun Cursor.parseTag() = parseSymbol(tagRegex)?.removePrefix("#")
 
 internal fun Cursor.parseNullability(assumeNotNull: Boolean = false): AbiTypeNullability {
