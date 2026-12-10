@@ -22,64 +22,7 @@ import org.jetbrains.kotlin.ir.inline.SyntheticAccessorLowering
 import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 
-private var IrFunction.wasLowered: Boolean? by irAttribute(copyByDefault = true)
-
 internal class NativeInlineFunctionResolver(
-        val generationState: NativeGenerationState,
+        generationState: NativeGenerationState,
         inlineMode: InlineMode,
-) : InlineFunctionResolverReplacingCoroutineIntrinsics<NativeLoweringContext>(
-        context = generationState,
-        inlineMode = inlineMode,
-) {
-    override fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction? {
-        val function = super.getFunctionDeclaration(symbol) ?: return null
-
-        if (function.isExternal && function.body == null) return null
-        if (function.body != null) {
-            // TODO this `if` check can be dropped after KT-72441
-            if (function.wasLowered != true) {
-                lower(function)
-                function.wasLowered = true
-            }
-            return function
-        }
-
-        generationState.context.getInlineFunctionDeserializer(function).deserializeInlineFunction(function)
-        lower(function)
-        function.wasLowered = true
-
-        return function
-    }
-
-    private fun lower(function: IrFunction) {
-        if (function.body == null) return
-
-        UpgradeCallableReferences(context).lower(function)
-
-        NativeAssertionWrapperLowering(context).lower(function)
-
-        LateinitLowering(context).run { function.runOnAllBodies { lower(it) }}
-
-        SharedVariablesLowering(context).lower(function)
-
-        LocalClassesInInlineLambdasLowering(context).lower(function)
-
-        ArrayConstructorLowering(context).lower(function)
-
-        NativePrivateFunctionInlining(generationState).lower(function)
-
-        OuterThisInInlineFunctionsSpecialAccessorLowering(context).lowerWithoutAddingAccessorsToParents(function)
-        SyntheticAccessorLowering(context).lowerWithoutAddingAccessorsToParents(function)
-    }
-}
-
-private inline fun IrFunction.runOnAllBodies(fn: (IrBody) -> Unit) {
-    body?.let { fn(it) }
-    for (p in parameters) {
-        p.defaultValue?.let { fn(it) }
-    }
-}
-
-private fun BodyLoweringPass.lower(function: IrFunction) {
-    function.runOnAllBodies { lower(it, function)}
-}
+) : InlineFunctionResolverReplacingCoroutineIntrinsics<NativeLoweringContext>(generationState, inlineMode)
