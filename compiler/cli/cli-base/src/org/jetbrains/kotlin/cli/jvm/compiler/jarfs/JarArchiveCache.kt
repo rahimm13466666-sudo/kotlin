@@ -5,6 +5,7 @@
 package org.jetbrains.kotlin.cli.jvm.compiler.jarfs
 
 import org.jetbrains.annotations.TestOnly
+import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
 import java.nio.ByteOrder
 import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
@@ -50,9 +51,13 @@ class JarArchiveCache(
 
     @TestOnly
     fun isOpen(path: Path): Boolean {
-        val key = path.toAbsolutePath().normalize()
+        val key = path.toAbsoluteRootPath()
         return synchronized(openArchives) { openArchives.containsKey(key) }
     }
+
+    @get:TestOnly
+    val cachedArchivePaths: List<Path>
+        get() = archives.values.map { it.path }
 
     private fun readContents(path: Path, entry: ZipEntryDescription): ByteArray {
         val openArchive = acquire(path)

@@ -2488,6 +2488,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
     }
 
     @Test
+    @TestMetadata("labelInDeclarationContext.kt")
+    public void testLabelInDeclarationContext() {
+      run("labelInDeclarationContext.kt");
+    }
+
+    @Test
     @TestMetadata("labelInFunctionTypeContext.kt")
     public void testLabelInFunctionTypeContext() {
       run("labelInFunctionTypeContext.kt");
@@ -2644,6 +2650,12 @@ public class SourceStubsTestGenerated extends AbstractSourceStubsTest {
       @Test
       public void testAllFilesPresentInGood() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/psi/psi-impl/testData/psi/contracts/good"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+      }
+
+      @Test
+      @TestMetadata("booleanParameterArguments.kt")
+      public void testBooleanParameterArguments() {
+        run("booleanParameterArguments.kt");
       }
 
       @Test

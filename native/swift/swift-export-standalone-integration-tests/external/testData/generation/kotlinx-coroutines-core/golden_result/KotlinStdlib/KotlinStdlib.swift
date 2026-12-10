@@ -31,7 +31,7 @@ public protocol __ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Elem
 }
 public protocol ___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlin.coroutines.__CoroutineContext {
 }
-public final class _ExportedKotlinPackages_kotlin_coroutines_ContinuationInterceptor_Key: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_kotlin_coroutines_ContinuationInterceptor_Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
     public static var shared: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_ContinuationInterceptor_Key {
         get {
             return KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_ContinuationInterceptor_Key.__createClassWrapper(externalRCRef: kotlin_coroutines_ContinuationInterceptor_Key_get())
@@ -48,6 +48,16 @@ public final class _ExportedKotlinPackages_kotlin_coroutines_ContinuationInterce
     }
 }
 extension ExportedKotlinPackages.kotlin {
+    public protocol Comparable: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin._Comparable {
+        func _compareTo(
+            other: (any KotlinRuntimeSupport._KotlinBridgeable)?
+        ) -> Swift.Int32
+    }
+    @objc(_ExportedKotlinPackages_kotlin_Comparable)
+    public protocol _Comparable {
+    }
+    public protocol __Comparable: KotlinRuntimeSupport._KotlinBridgeable {
+    }
     public final class Array: KotlinRuntime.KotlinBase {
         public var size: Swift.Int32 {
             get {
@@ -791,7 +801,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
     }
-    open class IntIterator: KotlinRuntime.KotlinBase {
+    open class IntIterator: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin.collections.Iterator, ExportedKotlinPackages.kotlin.collections.__Iterator {
         public final func next() -> Swift.Int32 {
             return kotlin_collections_IntIterator_next(self.__externalRCRef())
         }
@@ -822,7 +832,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
     }
-    open class LongIterator: KotlinRuntime.KotlinBase {
+    open class LongIterator: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin.collections.Iterator, ExportedKotlinPackages.kotlin.collections.__Iterator {
         public final func next() -> Swift.Int64 {
             return kotlin_collections_LongIterator_next(self.__externalRCRef())
         }
@@ -1049,7 +1059,7 @@ extension ExportedKotlinPackages.kotlin.coroutines {
         }
     }
     @available(*, deprecated, message: "Polymorphic coroutine context keys are error-prone, difficult to implement correctly, and can encourage users to depend on implementation details. Prefer retrieving the element by its base key and casting it explicitly when needed or introducing a dedicated extension property.") @_spi(kotlin$ExperimentalStdlibApi)
-    open class AbstractCoroutineContextKey: KotlinRuntime.KotlinBase {
+    open class AbstractCoroutineContextKey: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
         @_spi(kotlin$ExperimentalStdlibApi)
         public init(
             baseKey: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key,
@@ -1231,7 +1241,7 @@ extension ExportedKotlinPackages.kotlin.time {
             self = DurationUnit.allCases[Int(rawValue)]
         }
     }
-    public final class Duration: KotlinRuntime.KotlinBase {
+    public final class Duration: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin.Comparable, ExportedKotlinPackages.kotlin.__Comparable {
         public final class Companion: KotlinRuntime.KotlinBase {
             public var ZERO: ExportedKotlinPackages.kotlin.time.Duration {
                 get {
@@ -1861,13 +1871,6 @@ extension ExportedKotlinPackages.kotlin.coroutines.ContinuationInterceptor where
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_ContinuationInterceptor_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
-    public subscript(
-        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
-    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-        get {
-            _get(key: key)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.coroutines._ContinuationInterceptor {
@@ -1891,6 +1894,13 @@ extension ExportedKotlinPackages.kotlin.coroutines.ContinuationInterceptor {
         key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_ContinuationInterceptor_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key___direct(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -1922,13 +1932,6 @@ extension ExportedKotlinPackages.kotlin.coroutines.CoroutineContext where Self :
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
-    public subscript(
-        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
-    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-        get {
-            _get(key: key)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.coroutines._CoroutineContext {
@@ -1943,6 +1946,13 @@ extension ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_plus__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext___direct(self.__externalRCRef(), context.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -1993,13 +2003,6 @@ extension KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContex
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
-    public subscript(
-        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
-    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-        get {
-            _get(key: key)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: KotlinStdlib.__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element {
@@ -2024,6 +2027,53 @@ extension KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContex
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key___direct(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.Comparable where Self : ExportedKotlinPackages.kotlin.__Comparable {
+    public func _compareTo(
+        other: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Int32 {
+        return kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), other.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public static func <(
+        this: Self,
+        other: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this._compareTo(other: other) < 0
+    }
+    public static func <=(
+        this: Self,
+        other: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this._compareTo(other: other) <= 0
+    }
+    public static func >(
+        this: Self,
+        other: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this._compareTo(other: other) > 0
+    }
+    public static func >=(
+        this: Self,
+        other: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this._compareTo(other: other) >= 0
+    }
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin._Comparable {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.Comparable, ExportedKotlinPackages.kotlin.__Comparable where Wrapped : ExportedKotlinPackages.kotlin._Comparable {
+}
+extension ExportedKotlinPackages.kotlin.Comparable {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.Collection where Self : ExportedKotlinPackages.kotlin.collections.__Collection {
@@ -2179,13 +2229,6 @@ extension ExportedKotlinPackages.kotlin.collections.List where Self : ExportedKo
     ) -> [(any KotlinRuntimeSupport._KotlinBridgeable)?] {
         return kotlin_collections_List_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(self.__externalRCRef(), fromIndex, toIndex) as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>
     }
-    public subscript(
-        index: Swift.Int32
-    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-        get {
-            _get(index: index)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.collections._List {
@@ -2194,6 +2237,13 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.collections.List, ExportedKotlinPackages.kotlin.collections.__List where Wrapped : ExportedKotlinPackages.kotlin.collections._List {
 }
 extension ExportedKotlinPackages.kotlin.collections.List {
+    public subscript(
+        index: Swift.Int32
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            _get(index: index)
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.Set where Self : ExportedKotlinPackages.kotlin.collections.__Set {
@@ -2314,6 +2364,13 @@ package func KotlinStdlib_internal_functional_type_callee_SwiftU2EVoid__TypesOfA
 package func KotlinStdlib_internal_functional_type_callee_anyU20ExportedKotlinPackagesU2EkotlinU2EcollectionsU2EIterator__TypesOfArguments__Swift_UnsafeMutableRawPointer__(_ pointerToClosure: Swift.UnsafeMutableRawPointer) -> Swift.UnsafeMutableRawPointer {
     let _result: any ExportedKotlinPackages.kotlin.collections.Iterator = (Unmanaged<AnyObject>.fromOpaque(pointerToClosure).takeUnretainedValue() as! () -> any ExportedKotlinPackages.kotlin.collections.Iterator)()
     return _result.__externalRCRef()
+}
+
+@_cdecl("kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift")
+package func kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift(_ `self`: Swift.UnsafeMutableRawPointer, _ other: Swift.UnsafeMutableRawPointer?) -> Swift.Int32 {
+    let _self = KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: `self`, conformsTo: ExportedKotlinPackages.kotlin.Comparable.Type.self) as! any ExportedKotlinPackages.kotlin.Comparable
+    let _result: Swift.Int32 = _self._compareTo(other: { switch other { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }())
+    return _result
 }
 
 @_cdecl("kotlin_Throwable_cause_get__reverse_swift")

@@ -1839,27 +1839,6 @@ open class PsiRawFirBuilder(
                         valueParameterDeclaration = ValueParameterDeclaration.CONTEXT_PARAMETER,
                     )
                 }
-
-                contextList.contextReceivers().mapTo(this) { contextReceiverElement ->
-                    buildValueParameter {
-                        this.source = contextReceiverElement.toFirSourceElement()
-                        this.moduleData = baseModuleData
-                        this.origin = FirDeclarationOrigin.Source
-
-                        val customLabelName = contextReceiverElement.labelNameAsName()
-                        val labelNameFromTypeRef = contextReceiverElement.typeReference()?.nameForReceiverLabel()?.let(Name::identifier)
-
-                        // We're abusing the value parameter name for the label/type name of legacy context receivers.
-                        // Luckily, legacy context receivers are getting removed soon.
-                        this.name = customLabelName ?: labelNameFromTypeRef ?: SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
-                        this.symbol = FirValueParameterSymbol()
-                        this@PsiRawFirBuilder.context.withContainerSymbol(this.symbol) {
-                            this.returnTypeRef = contextReceiverElement.typeReference().toFirOrErrorType()
-                        }
-                        this.containingDeclarationSymbol = containingDeclarationSymbol
-                        this.valueParameterKind = FirValueParameterKind.LegacyContextReceiver
-                    }
-                }
             }
         }
 
@@ -2789,7 +2768,7 @@ open class PsiRawFirBuilder(
                     isSuspend = allModifierLists.any { it.hasSuspendModifier() }
                     receiverTypeRef = receiver?.typeReference?.toFirType()
                     this.returnTypeRef = returnTypeRef ?: buildErrorTypeRef { diagnostic = ConeSyntaxDiagnostic("Incomplete code") }
-                    contextParameterList.convertContextParameterTypesTo(contextParameterTypeRefs)
+                    contextParameterList.contextParameters.mapTo(contextParameters) { it.toFirFunctionTypeParameter() }
                 }
             }
 
@@ -2832,19 +2811,10 @@ open class PsiRawFirBuilder(
                         receiverTypeRef = unwrappedElement.receiverTypeReference?.toFirType()
                         // TODO: probably implicit type should not be here
                         returnTypeRef = unwrappedElement.returnTypeReference.toFirOrErrorType()
-                        for (valueParameter in unwrappedElement.parameters) {
-                            parameters += buildFunctionTypeParameter {
-                                val parameterSource = valueParameter.toFirSourceElement()
-                                this.source = parameterSource
-                                name = valueParameter.nameAsName
-                                returnTypeRef = when {
-                                    valueParameter.typeReference != null -> valueParameter.typeReference.toFirOrErrorType()
-                                    else -> createNoTypeForParameterTypeRef(parameterSource)
-                                }
-                            }
+                        unwrappedElement.parameters.mapTo(parameters) { it.toFirFunctionTypeParameter() }
+                        unwrappedElement.contextParameterList?.contextParameters?.mapTo(contextParameters) {
+                            it.toFirFunctionTypeParameter()
                         }
-
-                        unwrappedElement.contextParameterList?.convertContextParameterTypesTo(contextParameterTypeRefs)
                     }
                 }
                 is KtIntersectionType -> FirIntersectionTypeRefBuilder().apply {
@@ -2904,10 +2874,14 @@ open class PsiRawFirBuilder(
             return firTypeBuilder.build() as FirTypeRef
         }
 
-        @OptIn(KtExperimentalApi::class)
-        private fun KtContextParameterList.convertContextParameterTypesTo(destination: MutableList<FirTypeRef>) {
-            contextReceivers().mapNotNullTo(destination) { it.typeReference()?.toFirType() }
-            contextParameters.mapNotNullTo(destination) { it.typeReference?.toFirType() }
+        private fun KtParameter.toFirFunctionTypeParameter(): FirFunctionTypeParameter = buildFunctionTypeParameter {
+            val parameterSource = toFirSourceElement()
+            source = parameterSource
+            name = nameAsName
+            returnTypeRef = when {
+                typeReference != null -> typeReference.toFirOrErrorType()
+                else -> createNoTypeForParameterTypeRef(parameterSource)
+            }
         }
 
         private fun convertKtTypeElement(
