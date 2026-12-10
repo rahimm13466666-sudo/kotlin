@@ -74,8 +74,10 @@ fun IrType.isBoxedInlineClassType(): Boolean =
  */
 fun IrType.holdsUnderlyingInlineClassValue(context: JvmBackendContext): Boolean {
     if (!isInlineClassType()) return false
-    val expandedType = context.typeSystem.computeExpandedTypeForInlineClass(this) as IrType? ?: return false
-    return expandedType.erasedUpperBound != erasedUpperBound
+    // A nullable type parameter is boxed when its nullable bound is boxed, for example `T?` with `T : V` where `V` wraps a `String?`
+    val type = if (isNullable() && classifierOrNull is IrTypeParameterSymbol) upperBound.makeNullable() else this
+    val expandedType = context.typeSystem.computeExpandedTypeForInlineClass(type) as IrType? ?: return false
+    return expandedType.erasedUpperBound != type.erasedUpperBound
 }
 
 val IrType.upperBound: IrSimpleType

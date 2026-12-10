@@ -16,6 +16,8 @@ import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.*
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
@@ -46,6 +48,20 @@ var IrFunction.originalFunctionOfStaticInlineClassReplacement: IrFunction? by ir
  */
 val IrValueParameter.hasFixedName: Boolean
     get() = ValueClassParameterNames.decodeValueClassParameterNameOrNull(name.asString()) != null
+
+/**
+ * Gives the receivers of this static copy of [source] the encoded inline class of the receivers of [source].
+ * A static copy renames the receivers to `$this` and `$receiver`, so it loses the encoded inline class, see [ValueClassParameterNames].
+ */
+fun IrFunction.encodeInlineClassIntoReceiverNames(source: IrFunction) {
+    for (pair in source.parameters.zip(parameters)) {
+        val sourceParameter = pair.first
+        val parameter = pair.second
+        if (sourceParameter.kind != IrParameterKind.DispatchReceiver && sourceParameter.kind != IrParameterKind.ExtensionReceiver) continue
+        val decoded = ValueClassParameterNames.decodeValueClassParameterNameOrNull(sourceParameter.name.asString()) ?: continue
+        parameter.name = Name.identifier(ValueClassParameterNames.encode(decoded.classFqName, parameter.name.asString()))
+    }
+}
 
 private var IrProperty.replacementForValueClasses: IrProperty? by irAttribute(copyByDefault = false)
 
